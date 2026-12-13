@@ -1,9 +1,15 @@
 build/
+dist/
 data/
 __pycache__/
 *.py[cod]
 *.db
 *.sqlite
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
 .venv/
 .env
+.ruff_cache/

@@ -1,0 +1,31 @@
+name: online-testing-app
+
+services:
+  server:
+    image: ${APP_IMAGE:?Set APP_IMAGE to the locally built and loaded image tag}
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 192m
+    pids_limit: 128
+    environment:
+      APP_DATA_DIR: /var/lib/online-testing-app
+      APP_DEMO_PASSWORD: ${APP_DEMO_PASSWORD:?Set a private demo generation password in .env}
+    volumes:
+      - database_store:/var/lib/online-testing-app
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    ports:
+      - "5051:5051"
+    command: ["./build/testing-server", "--port", "5051"]
+    healthcheck:
+      test: ["CMD", "python3", "tools/healthcheck.py"]
+      interval: 15s
+      timeout: 3s
+      start_period: 15s
+      retries: 5
+
+volumes:
+  database_store:

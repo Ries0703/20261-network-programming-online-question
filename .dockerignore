@@ -1,0 +1,11 @@
+.git
+.venv
+.ruff_cache
+.env
+**/.env
+**/__pycache__
+build
+dist
+data
+docs
+presentation

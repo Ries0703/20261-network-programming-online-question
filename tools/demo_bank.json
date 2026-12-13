@@ -1,0 +1,290 @@
+[
+  {
+    "topic_id": 1,
+    "prompt": "Which transport provides an ordered byte stream?",
+    "choices": {
+      "A": "UDP",
+      "B": "TCP",
+      "C": "ARP",
+      "D": "ICMP"
+    },
+    "correct_choice": "B",
+    "explanation": "TCP provides an ordered byte stream."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "What does a TCP recv() call return?",
+    "choices": {
+      "A": "Exactly one message",
+      "B": "Always a complete line",
+      "C": "Available stream bytes",
+      "D": "The peer password"
+    },
+    "correct_choice": "C",
+    "explanation": "TCP does not preserve application message boundaries."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "What does bind() associate with a socket?",
+    "choices": {
+      "A": "A local address",
+      "B": "A password",
+      "C": "A database row",
+      "D": "A remote process ID"
+    },
+    "correct_choice": "A",
+    "explanation": "bind assigns a local socket address."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "Which call accepts an incoming TCP connection?",
+    "choices": {
+      "A": "connect",
+      "B": "recv",
+      "C": "listen",
+      "D": "accept"
+    },
+    "correct_choice": "D",
+    "explanation": "accept returns a connected socket."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "Why may send() need to be called repeatedly?",
+    "choices": {
+      "A": "Every send loses data",
+      "B": "It may write fewer bytes than requested",
+      "C": "TCP requires one byte per call",
+      "D": "It always appends a newline"
+    },
+    "correct_choice": "B",
+    "explanation": "The application must handle short writes."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "What does recv() returning zero indicate for TCP?",
+    "choices": {
+      "A": "The peer closed its sending side",
+      "B": "A new client arrived",
+      "C": "The message is invalid",
+      "D": "More bytes are guaranteed"
+    },
+    "correct_choice": "A",
+    "explanation": "Zero signals orderly end of stream."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "Which byte terminates a JSONL frame here?",
+    "choices": {
+      "A": "00",
+      "B": "FF",
+      "C": "0A",
+      "D": "20"
+    },
+    "correct_choice": "C",
+    "explanation": "LF is hexadecimal 0A."
+  },
+  {
+    "topic_id": 1,
+    "prompt": "What does a TCP port identify on a host?",
+    "choices": {
+      "A": "A user password",
+      "B": "A disk partition",
+      "C": "A screen coordinate",
+      "D": "A transport endpoint"
+    },
+    "correct_choice": "D",
+    "explanation": "Ports distinguish transport endpoints."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "Which function allocates a block of heap memory in C?",
+    "choices": {
+      "A": "malloc",
+      "B": "printf",
+      "C": "strlen",
+      "D": "close"
+    },
+    "correct_choice": "A",
+    "explanation": "malloc allocates heap storage."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "What terminates a C string?",
+    "choices": {
+      "A": "A space",
+      "B": "A null byte",
+      "C": "Any newline",
+      "D": "A semicolon"
+    },
+    "correct_choice": "B",
+    "explanation": "A C string ends with the null byte."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "What does sizeof(char) equal?",
+    "choices": {
+      "A": "8",
+      "B": "4",
+      "C": "1",
+      "D": "Platform dependent"
+    },
+    "correct_choice": "C",
+    "explanation": "The C standard defines sizeof(char) as one."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "Which function releases malloc-allocated storage?",
+    "choices": {
+      "A": "delete",
+      "B": "remove",
+      "C": "close",
+      "D": "free"
+    },
+    "correct_choice": "D",
+    "explanation": "free releases allocated heap storage."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "Which header declares printf?",
+    "choices": {
+      "A": "stdio.h",
+      "B": "math.h",
+      "C": "time.h",
+      "D": "signal.h"
+    },
+    "correct_choice": "A",
+    "explanation": "printf is declared in stdio.h."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "What does the address-of operator look like?",
+    "choices": {
+      "A": "*",
+      "B": "&",
+      "C": "%",
+      "D": "!"
+    },
+    "correct_choice": "B",
+    "explanation": "Unary & obtains an address."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "Which type represents the result of sizeof?",
+    "choices": {
+      "A": "float",
+      "B": "char",
+      "C": "size_t",
+      "D": "void"
+    },
+    "correct_choice": "C",
+    "explanation": "sizeof produces a size_t value."
+  },
+  {
+    "topic_id": 2,
+    "prompt": "Which statement exits the nearest loop?",
+    "choices": {
+      "A": "continue",
+      "B": "case",
+      "C": "typedef",
+      "D": "break"
+    },
+    "correct_choice": "D",
+    "explanation": "break exits the nearest loop or switch."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "What does a mutex protect?",
+    "choices": {
+      "A": "A critical section",
+      "B": "A monitor cable",
+      "C": "A password length",
+      "D": "A compiler version"
+    },
+    "correct_choice": "A",
+    "explanation": "Mutual exclusion serializes access to a critical section."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "What resource is shared by threads in one process?",
+    "choices": {
+      "A": "Each thread stack only",
+      "B": "The process address space",
+      "C": "A different kernel",
+      "D": "No memory"
+    },
+    "correct_choice": "B",
+    "explanation": "Threads share the process address space."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "What does a transaction provide for grouped database updates?",
+    "choices": {
+      "A": "Faster CPU clock",
+      "B": "Unlimited memory",
+      "C": "Atomic commit or rollback",
+      "D": "An automatic GUI"
+    },
+    "correct_choice": "C",
+    "explanation": "Atomicity prevents partially committed grouped changes."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "What is a race condition?",
+    "choices": {
+      "A": "A predictable network route",
+      "B": "A slow screen",
+      "C": "A full disk",
+      "D": "An outcome depending on unsynchronized timing"
+    },
+    "correct_choice": "D",
+    "explanation": "Unsynchronized competing accesses may change the outcome."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "What does a file descriptor represent on POSIX systems?",
+    "choices": {
+      "A": "An open resource handle",
+      "B": "A password hash",
+      "C": "A screen label",
+      "D": "A source file extension"
+    },
+    "correct_choice": "A",
+    "explanation": "Descriptors refer to open I/O resources."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "Why should work survive a server restart?",
+    "choices": {
+      "A": "The network remembers everything",
+      "B": "Committed data is persisted",
+      "C": "Threads never end",
+      "D": "Sockets are databases"
+    },
+    "correct_choice": "B",
+    "explanation": "Persistence retains committed data beyond a process lifetime."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "Which operation makes a transaction durable in SQLite?",
+    "choices": {
+      "A": "SELECT",
+      "B": "ROLLBACK",
+      "C": "COMMIT",
+      "D": "A client screenshot"
+    },
+    "correct_choice": "C",
+    "explanation": "COMMIT records a successfully completed transaction."
+  },
+  {
+    "topic_id": 3,
+    "prompt": "Which clock should determine test deadlines?",
+    "choices": {
+      "A": "Any student laptop clock",
+      "B": "A browser animation",
+      "C": "The oldest saved file date",
+      "D": "The authoritative server clock"
+    },
+    "correct_choice": "D",
+    "explanation": "A single authoritative deadline avoids client-clock disagreements."
+  }
+]

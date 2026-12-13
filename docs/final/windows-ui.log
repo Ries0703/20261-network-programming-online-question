@@ -1,0 +1,17 @@
+15962881a854c924ea18cd7540fb7f57972b0f5db936d16b12f881fa96b997cd
+testing-ui-326d29e1b5
+test_visible_room_save_release_and_admin_trace (__main__.NativeWindows.test_visible_room_save_release_and_admin_trace) ... ok
+e8380555d4031cbeef5d75d9492184d9eb4c66f8015c844d7de83aabaf35468b
+testing-ui-f24933e50e
+test_practice_revision_reload_and_history (__main__.WindowsWorkflows.test_practice_revision_reload_and_history) ... ok
+d6c3b79e97b9c83da964a1a8fec9bcaf8cc2253024274123c208b1f757777135
+testing-ui-28b2d6926d
+test_public_membership_decisions_homework_and_release (__main__.WindowsWorkflows.test_public_membership_decisions_homework_and_release) ... ok
+f4c4e17dd114191a7a9445f8819baa760817c40f660cf7a743c1ccd836986deb
+testing-ui-2c8dd0e159
+test_register_change_password_and_sign_in_again (__main__.WindowsWorkflows.test_register_change_password_and_sign_in_again) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 21.590s
+
+OK

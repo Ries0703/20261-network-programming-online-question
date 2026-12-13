@@ -1,0 +1,33 @@
+name: online-testing-lan
+
+services:
+  server:
+    image: online-testing-app-dev
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    init: true
+    restart: unless-stopped
+    working_dir: /tmp/app
+    environment:
+      APP_DATA_DIR: /var/lib/online-testing-app
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - ../server:/tmp/app/server:ro
+      - ../tools:/tmp/app/tools:ro
+      - ../Makefile:/tmp/app/Makefile:ro
+      - database:/var/lib/online-testing-app
+    tmpfs:
+      - /tmp/app/build:exec,mode=1777
+    ports:
+      - "5051:5051"
+    command: ["sh", "-ec", "make -B all && exec ./build/testing-server --port 5051"]
+    healthcheck:
+      test: ["CMD", "python3", "tools/healthcheck.py"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
+      start_period: 15s
+
+volumes:
+  database:

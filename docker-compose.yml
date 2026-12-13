@@ -10,9 +10,29 @@ services:
       - database_store:/var/lib/online-testing-app
     environment:
       APP_DATA_DIR: /var/lib/online-testing-app
-    ports:
-      - "5050:5050"
     command: sleep infinity
+
+  server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: online-testing-app-dev
+    init: true
+    working_dir: /workspace/online-testing-app
+    volumes:
+      - .:/workspace/online-testing-app
+      - database_store:/var/lib/online-testing-app
+    environment:
+      APP_DATA_DIR: /var/lib/online-testing-app
+    ports:
+      - "5051:5051"
+    command: bash -lc 'make all && exec ./build/testing-server --port 5051'
+    healthcheck:
+      test: ["CMD", "python3", "tools/healthcheck.py"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 5
 
 volumes:
   database_store:

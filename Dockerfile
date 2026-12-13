@@ -16,6 +16,8 @@ RUN apt-get update \
         pkg-config \
         python3 \
         python3-tk \
+        xvfb \
+        xauth \
         valgrind \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --create-home --shell /bin/bash appdev \

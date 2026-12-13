@@ -7,7 +7,7 @@ RUN apt-get update \
 
 WORKDIR /src
 COPY Makefile ./
-COPY server/*.c server/*.h server/app-schema.sql ./server/
+COPY server/ ./server/
 RUN make all CFLAGS='-std=c11 -O2 -Wall -Wextra -Werror -pthread' \
     && strip build/testing-server
 
@@ -29,7 +29,7 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /src/build/testing-server ./build/testing-server
 COPY server/app-schema.sql ./server/app-schema.sql
-COPY tools/healthcheck.py tools/generate_demo_data.py tools/demo_bank.json ./tools/
+COPY tools/healthcheck.py tools/generate_demo_data.py tools/demo_questions.py tools/demo_scenarios.py tools/demo_bank.json ./tools/
 
 USER 10001:10001
 CMD ["./build/testing-server", "--port", "5051"]

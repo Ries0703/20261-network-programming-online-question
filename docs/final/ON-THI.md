@@ -44,10 +44,10 @@ Ví dụ minh họa cho Student đã đăng nhập, sở hữu lượt 82 và c�
 {"type":"EVENT","event":"ATTEMPT_FINALIZED","data":{"attempt_id":82,"assessment_id":7,"end_reason":"TIMEOUT"}}
 ```
 
-1. [client/attempts.py](../../client/attempts.py) chạy `answer_changed → save_answer`, rồi gọi `send` trong [app.py](../../client/app.py). GUI nhớ lựa chọn tạm và hàm xử lý phản hồi.
-2. [client/network.py](../../client/network.py) chạy `request → _send`. JSON mã hóa UTF-8, thêm LF, xếp hàng và gọi `sendall`.
+1. [client/features/attempts.py](../../client/features/attempts.py) chạy `answer_changed → save_answer`, rồi gọi `send` trong [controller.py](../../client/shared/controller.py). GUI nhớ lựa chọn tạm và hàm xử lý phản hồi.
+2. [client/shared/network.py](../../client/shared/network.py) chạy `request → _send`. JSON mã hóa UTF-8, thêm LF, xếp hàng và gọi `sendall`.
 3. [server/main.c](../../server/main.c) chạy `serve → process`. Gom đủ dòng, kiểm tra cấu trúc, xử lý hạn, xác thực phiên và xét quyền gọi lệnh.
-4. [server/exam.c](../../server/exam.c) chạy `handle_exam → attempt_write → save_answer`. Kiểm tra chủ lượt, trạng thái, thời gian, câu hỏi và lựa chọn. Ghi vào `answers`.
+4. [exam](../../server/features/attempts/exam.c), [answers](../../server/features/attempts/answers.c) chạy `handle_exam → attempt_write → save_answer`. Kiểm tra chủ lượt, trạng thái, thời gian, câu hỏi và lựa chọn. Ghi vào `answers`.
 5. `process` kết thúc giao dịch rồi `serve` gọi `send_json`. Client chạy `_receive → _drain_messages`, tra `pending[17]` để cập nhật câu đã lưu. Sự kiện đi vào `_event`.
 
 **Phân biệt ba mức xác nhận.** Nút vừa bấm chỉ đổi lựa chọn cục bộ. `sendall` thành công cho biết hệ điều hành đã nhận các byte để gửi. Chỉ phản hồi thành công của ứng dụng mới xác nhận thao tác đã ghi. Nếu mất phản hồi, kết nối lại và đọc trạng thái trên server trước khi thử lại.
@@ -56,7 +56,7 @@ Ví dụ minh họa cho Student đã đăng nhập, sở hữu lượt 82 và c�
 
 - Teacher tạo Room hoặc Homework, Student tạo Practice hoặc phòng cá nhân. Điền thông tin chung → Next → chọn chủ đề theo tên → Preview → Confirm. Admin xem số lượng qua Topics → Question pool.
 - **Random** gộp các chủ đề và độ khó được tích. Có thể không xuất hiện một số chủ đề. **Balanced** bắt buộc có ít nhất một câu mỗi chủ đề, tổng phần trăm bằng 100. **Custom** nhập chính xác số Easy, Medium, Hard cho từng hàng. Hàng toàn 0 không tham gia.
-- Trong server/blueprint.c, quotas dùng phần dư lớn nhất. Ví dụ 7 × (40%,40%,20%) ra 2,8 / 2,8 / 1,4, làm tròn thành 3 / 3 / 1. Khi hòa, ưu tiên Easy rồi Medium rồi Hard. assign_one phân bổ vào chủ đề ít câu nhất còn khả năng nhận, có thể chuyển câu đã phân bổ qua cạnh ngược. Nếu không thể phủ đủ chủ đề thì báo thiếu.
+- Trong server/features/questions/blueprint.c, quotas dùng phần dư lớn nhất. Ví dụ 7 × (40%,40%,20%) ra 2,8 / 2,8 / 1,4, làm tròn thành 3 / 3 / 1. Khi hòa, ưu tiên Easy rồi Medium rồi Hard. assign_one phân bổ vào chủ đề ít câu nhất còn khả năng nhận, có thể chuyển câu đã phân bổ qua cạnh ngược. Nếu không thể phủ đủ chủ đề thì báo thiếu.
 - **How are questions chosen?** *We sample without replacement from the approved pools. Reservoir sampling keeps a fixed number of IDs per cell. Fisher–Yates then shuffles all selected IDs.* Với pool cần k câu, giữ k ID đầu. Ở câu thứ n, sinh số đều từ 0 đến n−1, nếu nhỏ hơn k thì thay ID ở vị trí đó. Random dùng một pool chung.
 - QUESTION_POOL_STATS chỉ trả số lượng. BLUEPRINT_PREVIEW nhận cấu hình trực tiếp. ROOM_CREATE, HOMEWORK_CREATE và PRACTICE_START nhận trường selection. Ví dụ dữ liệu preview dưới đây giả định hai ID lấy từ danh sách chủ đề.
 
@@ -65,7 +65,7 @@ Ví dụ minh họa cho Student đã đăng nhập, sở hữu lượt 82 và c�
 ```
 
 - Room và Homework lưu cấu hình đã xác nhận trong selection_rules. Start room rút một lần cho cả phòng. Bài tập rút từng lượt mới, Practice rút ngay. Khi quay lại đọc attempt_items, không rút lại. Nếu thiếu sau khi Admin ngừng dùng câu hỏi, phòng vẫn WAITING. Chủ phòng dùng Edit blueprint, xem lại rồi xác nhận. Không tự đổi ma trận hay tiêu quota khi thất bại.
-- **Why keep both rules and snapshots?** *The rules specify what to draw. The snapshot preserves the exact paper each student received.* Xem server/exam.c, server/blueprint.c và tests/test_blueprint.py.
+- **Why keep both rules and snapshots?** *The rules specify what to draw. The snapshot preserves the exact paper each student received.* Xem server/features/questions/selection.c, server/features/questions/blueprint.c và tests/test_blueprint.py.
 
 ### Các khái niệm dễ nhầm
 
@@ -83,7 +83,7 @@ Ví dụ minh họa cho Student đã đăng nhập, sở hữu lượt 82 và c�
 1. Student bấm **Show activity**. Tìm dòng ANSWER_SET và lấy số sau trace #. Khi muốn kiểm tra lỗi, thử tạo phòng nhiều câu hơn số câu đã duyệt trong một topic. Form phải báo INSUFFICIENT_QUESTIONS.
 2. Admin mở **Activity log → Request traces**. Nhập số vào Trace # rồi Search. Reset để bỏ bộ lọc. Có thể lọc theo User ID, Command hoặc Result code. Bảng hiển thị tối đa 100 dòng mới nhất, số liệu tổng hợp tính trên tất cả dòng khớp còn lưu.
 3. Nhật ký quyết định trả lời ai làm gì với tài nguyên nào. Trace ghi kết quả của một request, bao gồm lỗi. request_id là số do từng client chọn và có thể trùng giữa hai máy. trace_id do SQLite cấp. Không có mật khẩu, token hay nội dung đáp án trong bảng trace.
-4. Mở server/main.c hàm record_trace, server/admin.c hàm traces_list, server/app-schema.sql trigger trim_request_traces. Mỗi request được đo bằng đồng hồ monotonic từ lúc xử lý frame tới sau commit hoặc rollback, gồm thời gian chờ khóa. Không bao gồm gửi reply, độ trễ mạng hay thời gian vẽ GUI. PING, HEALTH và TRACES_LIST không tự thêm dòng. Chỉ giữ 5.000 trace mới nhất. Nếu lưu trace lỗi, kết quả nghiệp vụ đã commit vẫn giữ nguyên.
+4. Mở server/main.c hàm record_trace, server/features/accounts/admin.c hàm traces_list, server/app-schema.sql trigger trim_request_traces. Mỗi request được đo bằng đồng hồ monotonic từ lúc xử lý frame tới sau commit hoặc rollback, gồm thời gian chờ khóa. Không bao gồm gửi reply, độ trễ mạng hay thời gian vẽ GUI. PING, HEALTH và TRACES_LIST không tự thêm dòng. Chỉ giữ 5.000 trace mới nhất. Nếu lưu trace lỗi, kết quả nghiệp vụ đã commit vẫn giữ nguyên.
 5. **How do you investigate a failed save?** *I match the trace ID in the client activity log with the server record, check the result and processing time, then reload the saved answer. A missing reply alone cannot tell us whether the write committed.*
 
 ### Tự kiểm tra nhanh
@@ -110,10 +110,10 @@ Lượt vẫn tồn tại trong SQLite. Nếu còn giờ, kết nối lại rồ
 | Tệp | Hàm cần tìm | Điểm phải chỉ ra |
 |---|---|---|
 | [server/main.c](../../server/main.c) | `main → serve → process → send_json` | Socket lắng nghe, socket từng client, bộ đệm dòng, vòng lặp gửi |
-| [server/app.h](../../server/app.h) | `App`, `Client`, `MAX_FRAME` | Dữ liệu dùng chung, trạng thái theo kết nối và khóa |
+| [server/shared/app.h](../../server/shared/app.h) | `App`, `Client`, `MAX_FRAME` | Dữ liệu dùng chung, trạng thái theo kết nối và khóa |
 | [server/main.c](../../server/main.c) | `timer_loop`, `event_loop` | Hai luồng nền riêng, lấy hạn và thông báo từ SQLite |
-| [server/exam.c](../../server/exam.c) | `room_join → room_start → stored_paper → select_paper → new_attempt → snapshot` | Chốt danh sách, rút đề một lần, tạo lượt cho từng người |
-| [server/exam.c](../../server/exam.c) | `practice_start`, `homework_start`, `attempt_write`, `exam_tick`, `finalize`, `room_end` | Ai được ghi, khi nào dừng và cách tính điểm |
+| [rooms](../../server/features/rooms/rooms.c), [selection](../../server/features/questions/selection.c), [start](../../server/features/attempts/start.c) | `room_join → room_start → stored_paper → select_paper → new_attempt → snapshot` | Chốt danh sách, rút đề một lần, tạo lượt cho từng người |
+| [practice](../../server/features/practice/practice.c), [start](../../server/features/homework/start.c), [answers](../../server/features/attempts/answers.c), [scoring](../../server/features/attempts/scoring.c), [rooms](../../server/features/rooms/rooms.c) | `practice_start`, `homework_start`, `attempt_write`, `exam_tick`, `finalize`, `room_end` | Ai được ghi, khi nào dừng và cách tính điểm |
 
 ### Từ kết nối đến bài đã chấm
 
@@ -172,10 +172,10 @@ Lượt vẫn tồn tại trong SQLite. Nếu còn giờ, kết nối lại rồ
 
 | Câu cần bảo vệ | Mở code | Cách kiểm chứng |
 |---|---|---|
-| Ai được làm gì? | [access.c](../../server/access.c) `policy → authorize_use_case`, [boundaries.py](../../client/boundaries.py) `boundary_for` | Đối chiếu lệnh được hiện trên GUI với [test_access.py](../../tests/test_access.py) gọi trực tiếp |
-| Một lệnh được xử lý ra sao? | [main.c](../../server/main.c) `shape_valid → process`, [db.c](../../server/db.c) `ok`, [errors.c](../../server/errors.c) `fail` | [test_auth_transport.py](../../tests/test_auth_transport.py) chia khung, ghép khung và JSON lỗi |
-| Mất phản hồi hoặc DB lỗi thì sao? | `process`, `event_loop`, [network.py](../../client/network.py) `_receive` | [test_transactions.py](../../tests/test_transactions.py) ép lỗi ghi điểm, [test_defense.py](../../tests/test_defense.py) kiểm tra gián đoạn qua hạn |
-| Toàn hệ thống có phối hợp đúng? | [exam.c](../../server/exam.c) `reads_attempt → visibility → result` | [test_golden_path.py](../../tests/test_golden_path.py) đi từ duyệt câu hỏi đến kết quả của hai Student |
+| Ai được làm gì? | [access.c](../../server/shared/access.c) `policy → authorize_use_case`, [boundaries.py](../../client/shared/boundaries.py) `boundary_for` | Đối chiếu lệnh được hiện trên GUI với [test_access.py](../../tests/test_access.py) gọi trực tiếp |
+| Một lệnh được xử lý ra sao? | [main.c](../../server/main.c) `shape_valid → process`, [db.c](../../server/shared/db.c) `ok`, [errors.c](../../server/shared/errors.c) `fail` | [test_auth_transport.py](../../tests/test_auth_transport.py) chia khung, ghép khung và JSON lỗi |
+| Mất phản hồi hoặc DB lỗi thì sao? | `process`, `event_loop`, [network.py](../../client/shared/network.py) `_receive` | [test_transactions.py](../../tests/test_transactions.py) ép lỗi ghi điểm, [test_defense.py](../../tests/test_defense.py) kiểm tra gián đoạn qua hạn |
+| Toàn hệ thống có phối hợp đúng? | [assessment](../../server/shared/assessment.c), [results](../../server/features/attempts/results.c) `reads_attempt → visibility → result` | [test_golden_path.py](../../tests/test_golden_path.py) đi từ duyệt câu hỏi đến kết quả của hai Student |
 
 ### Kể một câu chuyện xuyên suốt
 
@@ -189,7 +189,7 @@ Lượt vẫn tồn tại trong SQLite. Nếu còn giờ, kết nối lại rồ
 
 **Luồng tích hợp.** Teacher tạo câu, Admin duyệt, Teacher mở phòng cho lớp. Hai Student tham gia. Khi `ROOM_START` thành công, server tạo hai lượt cùng hạn và ghi thông báo riêng. Student 1 nộp sớm nên đã có điểm lưu trong DB nhưng chưa thấy điểm. Student 2 mất kết nối sau một lần lưu đã xác nhận. Server chấm khi hết giờ rồi đóng phòng. Cả hai truy vấn lại kết quả theo quyền. Teacher quản lý có thể xem lượt học sinh đã chốt sớm hơn thời điểm học sinh được xem.
 
-**Kiểu lỗi trong C.** [errors.h](../../server/errors.h) định nghĩa `AppError` gồm mã `ErrorCode` và thông báo. Ví dụ, `fail(ERR_LAST_ACTIVE_ADMIN)` trả về mã `LAST_ACTIVE_ADMIN`. Hàm `fail_with_details` thêm danh sách các ô thiếu câu để GUI hiển thị.
+**Kiểu lỗi trong C.** [errors.h](../../server/shared/errors.h) định nghĩa `AppError` gồm mã `ErrorCode` và thông báo. Ví dụ, `fail(ERR_LAST_ACTIVE_ADMIN)` trả về mã `LAST_ACTIVE_ADMIN`. Hàm `fail_with_details` thêm danh sách các ô thiếu câu để GUI hiển thị.
 
 **Đọc mã lỗi theo tầng.** Với yêu cầu đúng cấu trúc, `process` kiểm tra phiên trước khi xét lệnh riêng tư. Chưa đăng nhập gọi `ROOM_START` sẽ gặp `UNAUTHENTICATED`. Admin đăng nhập hợp lệ gọi lệnh này bị `FORBIDDEN`. Chủ phòng hợp lệ mở phòng chưa có ai gặp `EMPTY_ROOM`. Chỉ sửa lớp gây lỗi, tránh quy mọi trường hợp về “mạng yếu”.
 
@@ -246,10 +246,10 @@ Lượt vẫn tồn tại trong SQLite. Nếu còn giờ, kết nối lại rồ
 
 | Tệp | Tìm theo tên | Trả lời được câu nào? |
 |---|---|---|
-| [auth.c](../../server/auth.c), [main.c](../../server/main.c) | `handle_auth`, `new_session`, `token_hash`, `session_valid` | Danh tính trên kết nối lấy từ đâu? |
-| [admin.c](../../server/admin.c), [db.c](../../server/db.c) | `account_change`, `audit_log`, `prepare`, `notify_user` | Đổi quyền ảnh hưởng phiên thế nào? Lưu dấu vết gì? |
-| [manage.c](../../server/manage.c) | `question_create`, `question_review`, `class_join`, `class_member_action`, `end_membership` | Ai duyệt nội dung, ai được vào và rời lớp? |
-| [manage.c](../../server/manage.c) | `owns_class`, `owned_homework`, `homework_create`, `homework_results`, `homework_release` | Giao nhiều lớp, chọn điểm và công bố ra sao? |
+| [auth.c](../../server/features/accounts/auth.c), [main.c](../../server/main.c) | `handle_auth`, `new_session`, `token_hash`, `session_valid` | Danh tính trên kết nối lấy từ đâu? |
+| [admin.c](../../server/features/accounts/admin.c), [db.c](../../server/shared/db.c) | `account_change`, `audit_log`, `prepare`, `notify_user` | Đổi quyền ảnh hưởng phiên thế nào? Lưu dấu vết gì? |
+| [questions](../../server/features/questions/questions.c), [classes](../../server/features/classes/classes.c) | `question_create`, `question_review`, `class_join`, `class_member_action`, `end_membership` | Ai duyệt nội dung, ai được vào và rời lớp? |
+| [validation](../../server/shared/validation.c), [homework](../../server/features/homework/homework.c) | `owns_class`, `owned_homework`, `homework_create`, `homework_results`, `homework_release` | Giao nhiều lớp, chọn điểm và công bố ra sao? |
 | [app-schema.sql](../../server/app-schema.sql) | `recipients`, `recipient_classes`, `one_active_attempt`, `answers` | Ràng buộc nào giữ dữ liệu nhất quán? Schema chạy thật có 18 bảng, gồm cả `selection_rules` và `request_traces`. |
 
 ### Ba luồng phải giải thích được
@@ -316,12 +316,12 @@ Ví dụ lớp A có An và Bình, lớp B có Bình và Chi. Teacher phải qu�
 
 | Tệp | Hàm | Vai trò trong luồng |
 |---|---|---|
-| [boundaries.py](../../client/boundaries.py) | `boundary_for → ActorBoundary.build`, `permits` | Chọn các tab và lệnh theo vai trò |
-| [network.py](../../client/network.py) | `connect → request → _send`, `_receive`, `_disconnect` | Xử lý socket và hàng đợi ở luồng nền |
-| [app.py](../../client/app.py) | `send → _drain_messages`, `_tick`, `_event` | Gắn callback, xử lý timeout và event trên luồng Tk |
-| [rooms.py](../../client/rooms.py), [attempts.py](../../client/attempts.py) | `room_detail → open_attempt → answer_changed → save_answer → submit_attempt` | Mở đúng đề, lưu câu, nộp cả tập lựa chọn |
-| [reports.py](../../client/reports.py), [attempts.py](../../client/attempts.py), [dialogs.py](../../client/dialogs.py) | `resume_history`, `review_result`, `show_result_rows`, `refresh_statistics`, `draw_statistics` | Mở lại lượt, đọc kết quả, vẽ biểu đồ |
-| [exam.c](../../server/exam.c) | `history`, `statistics`, `visibility` | Xác định phạm vi, điểm đại diện và dữ liệu được phép hiện |
+| [boundaries.py](../../client/shared/boundaries.py) | `boundary_for → ActorBoundary.build`, `permits` | Chọn các tab và lệnh theo vai trò |
+| [network.py](../../client/shared/network.py) | `connect → request → _send`, `_receive`, `_disconnect` | Xử lý socket và hàng đợi ở luồng nền |
+| [controller.py](../../client/shared/controller.py) | `send → _drain_messages`, `_tick`, `_event` | Gắn callback, xử lý timeout và event trên luồng Tk |
+| [rooms.py](../../client/features/rooms.py), [attempts.py](../../client/features/attempts.py) | `room_detail → open_attempt → answer_changed → save_answer → submit_attempt` | Mở đúng đề, lưu câu, nộp cả tập lựa chọn |
+| [reports.py](../../client/features/reports.py), [attempts.py](../../client/features/attempts.py), [dialogs.py](../../client/shared/dialogs.py) | `resume_history`, `review_result`, `show_result_rows`, `refresh_statistics`, `draw_statistics` | Mở lại lượt, đọc kết quả, vẽ biểu đồ |
+| [assessment](../../server/shared/assessment.c), [results](../../server/features/attempts/results.c) | `history`, `statistics`, `visibility` | Xác định phạm vi, điểm đại diện và dữ liệu được phép hiện |
 
 **Đi từ người dùng đến tab.** Admin có tổng quan, tài khoản, chủ đề, câu hỏi, nhật ký và thông báo. Teacher có lớp, bài tập, phòng, câu hỏi, lịch sử, thống kê và thông báo. Student có luyện tập, phòng, lớp, bài tập, lịch sử, thống kê, bài đang làm và thông báo. Nút đổi mật khẩu dùng chung khi đã đăng nhập. Student có thể tổ chức phòng cá nhân. Teacher có thể quản lý phòng nhưng không vào làm bài.
 

@@ -11,7 +11,7 @@ try:
     import tkinter as tk
 
     from client.app import TestingApp
-    from client.widgets import RecordsView
+    from client.shared.widgets import RecordsView
 except ImportError:
     tk = None
 
@@ -233,7 +233,7 @@ class GuiClickTests(ServerCase):
         self.button(members, "Approve selected membership")
         self.row(view, username="student1", status="ACTIVE")
         self.row(view, username="student2", status="PENDING")
-        with patch("client.management.messagebox.askyesno", return_value=True):
+        with patch("client.features.classes.messagebox.askyesno", return_value=True):
             self.button(members, "Reject request")
         self.assertEqual([r["username"] for r in view.rows.values()], ["student1"])
         self.button(members, "Close")

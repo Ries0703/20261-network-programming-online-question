@@ -186,9 +186,15 @@ static cJSON *process(Client *c, const char *frame, size_t len) {
                 if (!result)
                     result = handle_admin(a, c, kind, data);
                 if (!result)
-                    result = handle_manage(a, c, kind, data);
+                    result = handle_questions(a, c, kind, data);
+                if (!result)
+                    result = handle_classes(a, c, kind, data);
+                if (!result)
+                    result = handle_homework(a, c, kind, data);
                 if (!result)
                     result = handle_exam(a, c, kind, data);
+                if (!result)
+                    result = handle_room(a, c, kind, data);
                 if (!result)
                     result = fail(ERR_UNKNOWN_COMMAND);
                 if (a->db_failed) {

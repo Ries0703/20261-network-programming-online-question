@@ -2,13 +2,24 @@
 
 CC = gcc
 CFLAGS = -std=c11 -O2 -g -Wall -Wextra -Werror -pthread
-APP_SOURCES = server/main.c server/errors.c server/db.c server/auth.c server/access.c server/admin.c server/manage.c server/exam.c server/blueprint.c
+CPPFLAGS += -Iserver/shared -Iserver/features
+APP_SOURCES = server/main.c $(wildcard server/features/*/*.c)
+SHARED_OBJECTS = $(patsubst server/shared/%.c,build/shared/%.o,$(wildcard server/shared/*.c))
+HEADERS = $(wildcard server/shared/*.h server/features/*.h)
+PKG_FLAGS = $(shell pkg-config --cflags sqlite3 libcjson libsodium)
+LDLIBS = $(shell pkg-config --libs sqlite3 libcjson libsodium) -lm
 
 all: build/testing-server
 
-build/testing-server: $(APP_SOURCES) server/app.h server/errors.h server/app-schema.sql
-	mkdir -p build
-	$(CC) $(CFLAGS) $(APP_SOURCES) -o $@ $$(pkg-config --cflags --libs sqlite3 libcjson libsodium) -lm
+build/shared/%.o: server/shared/%.c $(HEADERS) Makefile
+	mkdir -p build/shared
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(PKG_FLAGS) -c $< -o $@
+
+build/libshared.a: $(SHARED_OBJECTS)
+	$(AR) rcs $@ $^
+
+build/testing-server: $(APP_SOURCES) $(HEADERS) build/libshared.a server/app-schema.sql Makefile
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(PKG_FLAGS) $(APP_SOURCES) build/libshared.a -o $@ $(LDLIBS)
 
 run: all
 	./build/testing-server --port 5051

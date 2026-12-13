@@ -53,7 +53,7 @@ class StatisticsTests(unittest.TestCase):
         self.assertIn("Average score: Unavailable", self.app.statistics_summary.get())
 
     def report(self, data):
-        from client.widgets import RecordsView
+        from client.shared.widgets import RecordsView
 
         window = self.app.show_result_rows("Results", data)
         widgets = window.winfo_children()[0].winfo_children()

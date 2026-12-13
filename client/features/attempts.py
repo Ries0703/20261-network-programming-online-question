@@ -2,7 +2,7 @@ import json
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-from client.widgets import LETTERS, actor_action, scrollable_body
+from client.shared.widgets import LETTERS, actor_action, scrollable_body
 
 
 class AttemptViews:

@@ -2,11 +2,42 @@ import json
 import tkinter as tk
 from tkinter import messagebox, scrolledtext, ttk
 
-from client.blueprint import open_blueprint
-from client.widgets import RecordsView, display_value, parse_field, scrollable_body
+from client.shared.widgets import RecordsView, display_value, parse_field, scrollable_body
 
 
 class DialogViews:
+    def _with_topic_form(self, title, fields, command, success, required=False, transform=None, note=""):
+        if not required:
+            return self.show_form(
+                title, fields, command, success, transform=transform, note=note, blueprint=True
+            )
+
+        def loaded(data):
+            topics = [row for row in data.get("items", []) if row.get("status") == "APPROVED"]
+            if required and not topics:
+                self.status.set(
+                    "No approved topic is available from the server. A topic must be created before submitting questions."
+                )
+                return
+            choices = {f"{row['id']} · {row['name']}": row["id"] for row in topics}
+            labels = tuple(choices) if required else ("",) + tuple(choices)
+            topic = (
+                "topic_id",
+                "Topic" + ("" if required else " (empty = all)"),
+                labels,
+                next(iter(choices), "") if required else "",
+                required,
+            )
+
+            def normalized(values):
+                if "topic_id" in values:
+                    values["topic_id"] = choices[values["topic_id"]]
+                return transform(values) if transform else values
+
+            self.show_form(title, [topic] + fields, command, success, transform=normalized, note=note)
+
+        self.send("TOPICS_LIST", success=loaded)
+
     def show_form(
         self,
         title,
@@ -113,7 +144,7 @@ class DialogViews:
                     submit_button.configure(state="normal")
 
             if blueprint:
-                open_blueprint(self, window, getattr(window, "last_plan", None), send_request)
+                self.open_blueprint(window, getattr(window, "last_plan", None), send_request)
             else:
                 send_request()
 

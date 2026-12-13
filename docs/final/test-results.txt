@@ -60,11 +60,6 @@ test_unauthenticated_any_response_clears_pending_forms_and_attempt (test_client.
 test_unknown_role_fails_closed_and_erases_private_workspace (test_client.NativeClientTests.test_unknown_role_fails_closed_and_erases_private_workspace) ... ok
 test_waiting_student_auto_opens_own_room_paper_once (test_client.NativeClientTests.test_waiting_student_auto_opens_own_room_paper_once) ... ok
 test_wrong_actor_methods_stop_before_accessing_private_widgets (test_client.NativeClientTests.test_wrong_actor_methods_stop_before_accessing_private_widgets) ... ok
-test_disconnect_is_explicit_and_never_fakes_saved_response (test_client.TransportTests.test_disconnect_is_explicit_and_never_fakes_saved_response) ... ok
-test_outbound_frame_limit_is_checked_before_queueing (test_client.TransportTests.test_outbound_frame_limit_is_checked_before_queueing) ... ok
-test_outbound_limit_and_malformed_json (test_client.TransportTests.test_outbound_limit_and_malformed_json) ... ok
-test_oversized_unterminated_inbound_frame_is_rejected (test_client.TransportTests.test_oversized_unterminated_inbound_frame_is_rejected) ... ok
-test_split_frames_events_and_correlated_responses (test_client.TransportTests.test_split_frames_events_and_correlated_responses) ... ok
 test_demo_scores_come_from_frozen_items_and_answers (test_data_generator.GeneratorTests.test_demo_scores_come_from_frozen_items_and_answers) ... ok
 test_fixture_ids_passwords_and_question_contract (test_data_generator.GeneratorTests.test_fixture_ids_passwords_and_question_contract) ... ok
 test_generation_failure_rolls_back_reset_and_custom_password_is_used (test_data_generator.GeneratorTests.test_generation_failure_rolls_back_reset_and_custom_password_is_used) ... ok
@@ -137,8 +132,13 @@ test_admission_filters_totals_and_restart (test_traces.TraceTests.test_admission
 test_bad_frames_unknown_commands_and_secrets (test_traces.TraceTests.test_bad_frames_unknown_commands_and_secrets) ... ok
 test_retention_and_trace_failure_does_not_change_outcome (test_traces.TraceTests.test_retention_and_trace_failure_does_not_change_outcome) ... ok
 test_scoring_write_failure_rolls_back_entire_submission (test_transactions.TransactionTests.test_scoring_write_failure_rolls_back_entire_submission) ... ok
+test_disconnect_is_explicit_and_never_fakes_saved_response (test_transport.TransportTests.test_disconnect_is_explicit_and_never_fakes_saved_response) ... ok
+test_outbound_frame_limit_is_checked_before_queueing (test_transport.TransportTests.test_outbound_frame_limit_is_checked_before_queueing) ... ok
+test_outbound_limit_and_malformed_json (test_transport.TransportTests.test_outbound_limit_and_malformed_json) ... ok
+test_oversized_unterminated_inbound_frame_is_rejected (test_transport.TransportTests.test_oversized_unterminated_inbound_frame_is_rejected) ... ok
+test_split_frames_events_and_correlated_responses (test_transport.TransportTests.test_split_frames_events_and_correlated_responses) ... ok
 
 ----------------------------------------------------------------------
-Ran 138 tests in 91.333s
+Ran 138 tests in 95.680s
 
 OK

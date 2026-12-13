@@ -1,8 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
 
-from client.blueprint import open_blueprint
-from client.widgets import RecordsView, actor_action, display_time
+from client.shared.widgets import RecordsView, actor_action, display_time
 
 
 class RoomViews:
@@ -297,7 +296,7 @@ class RoomViews:
                                 lambda e: window.winfo_exists() and window.room_summary.set(e),
                             )
 
-                        open_blueprint(self, window, plan if plan.get("mode") else None, update)
+                        self.open_blueprint(window, plan if plan.get("mode") else None, update)
 
                     self._button(tools, "Edit blueprint", edit)
                     start = self._button(

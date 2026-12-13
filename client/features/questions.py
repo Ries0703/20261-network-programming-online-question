@@ -1,6 +1,6 @@
 from tkinter import ttk
 
-from client.widgets import DIFFICULTIES, LETTERS, RecordsView, actor_action
+from client.shared.widgets import DIFFICULTIES, LETTERS, RecordsView, actor_action
 
 
 class QuestionViews:
@@ -43,63 +43,6 @@ class QuestionViews:
             success=lambda data: self.show_rows(
                 "Available topics", data.get("items", []), ("id", "name", "status")
             ),
-        )
-
-    def _with_topic_form(self, title, fields, command, success, required=False, transform=None, note=""):
-        if not required:
-            return self.show_form(
-                title, fields, command, success, transform=transform, note=note, blueprint=True
-            )
-
-        def loaded(data):
-            topics = [row for row in data.get("items", []) if row.get("status") == "APPROVED"]
-            if required and not topics:
-                self.status.set(
-                    "No approved topic is available from the server. A topic must be created before submitting questions."
-                )
-                return
-            choices = {f"{row['id']} · {row['name']}": row["id"] for row in topics}
-            labels = tuple(choices) if required else ("",) + tuple(choices)
-            topic = (
-                "topic_id",
-                "Topic" + ("" if required else " (empty = all)"),
-                labels,
-                next(iter(choices), "") if required else "",
-                required,
-            )
-
-            def normalized(values):
-                if "topic_id" in values:
-                    values["topic_id"] = choices[values["topic_id"]]
-                return transform(values) if transform else values
-
-            self.show_form(title, [topic] + fields, command, success, transform=normalized, note=note)
-
-        self.send("TOPICS_LIST", success=loaded)
-
-    def _practice_tab(self):
-        tab, tools = self._tab(
-            "Practice",
-            "Personal practice uses approved questions from the server. Leave duration empty for an untimed attempt; timed attempts follow the server deadline.",
-        )
-        self._button(tools, "Start practice", self.start_practice)
-        self._button(tools, "View topics", self.show_topics)
-        ttk.Label(
-            tab,
-            text="Resume your active practice from History.\nAnswers save automatically after each selection and need a server confirmation.\nOnly untimed practice can be abandoned without a score.",
-            wraplength=950,
-        ).pack(anchor="w", pady=22)
-
-    @actor_action("PRACTICE_START")
-    def start_practice(self):
-        self._with_topic_form(
-            "Start practice",
-            [
-                ("title", "Practice title (optional)", "str", "", False),
-                ("duration_seconds", "Duration in seconds (empty = untimed)", "int", "", False),
-            ],
-            "PRACTICE_START",
-            lambda data: self.open_attempt(data["attempt_id"]),
         )
 
     def _question_tab(self):
@@ -186,3 +129,56 @@ class QuestionViews:
                 fixed={"question_id": row["id"]},
                 note=row.get("prompt", ""),
             )
+
+    def deactivate_question(self):
+        if not self._can("QUESTION_DEACTIVATE"):
+            return
+        row = self._selected(self.questions_view)
+        if not row:
+            return
+        if row["status"] != "APPROVED":
+            self.status.set("Select an approved question.")
+            return
+        return self.show_form(
+            f"Deactivate question #{row['id']}",
+            [("comment", "Reason", "text", "Deactivated by administrator", True)],
+            "QUESTION_DEACTIVATE",
+            lambda _: self._refresh("QUESTION_LIST", self.questions_view),
+            fixed={"question_id": row["id"]},
+            note=row["prompt"],
+            confirm="Mark this question as rejected for future attempts? Existing attempts keep their questions.",
+        )
+
+    def question_filters(self, tab):
+        bar = ttk.Frame(tab)
+        bar.pack(fill="x", pady=4)
+        ttk.Label(bar, text="Prompt or topic").pack(side="left")
+        self.question_search = ttk.Entry(bar, width=30)
+        self.question_search.pack(side="left", padx=6)
+        self.question_difficulty = ttk.Combobox(
+            bar, state="readonly", width=15, values=("All difficulties", "EASY", "MEDIUM", "HARD")
+        )
+        self.question_difficulty.current(0)
+        self.question_difficulty.pack(side="left", padx=6)
+
+        def search(event=None):
+            self._refresh("QUESTION_LIST", self.questions_view)
+
+        def clear():
+            self.question_search.delete(0, "end")
+            self.question_difficulty.current(0)
+            search()
+
+        self.question_search.bind("<Return>", search)
+        self._button(bar, "Search all", search)
+        self._button(bar, "Clear", clear)
+
+    def filtered_questions(self, rows):
+        query = self.question_search.get().strip().casefold()
+        difficulty = self.question_difficulty.get()
+        return [
+            row
+            for row in rows
+            if (difficulty == "All difficulties" or row.get("difficulty") == difficulty)
+            and any(query in row.get(field, "").casefold() for field in ("prompt", "topic_name"))
+        ]

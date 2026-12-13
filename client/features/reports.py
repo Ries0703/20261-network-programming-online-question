@@ -2,7 +2,7 @@ import math
 import tkinter as tk
 from tkinter import ttk
 
-from client.widgets import RecordsView, actor_action
+from client.shared.widgets import RecordsView, actor_action
 
 
 class ReportViews:

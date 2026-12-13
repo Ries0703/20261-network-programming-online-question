@@ -29,7 +29,7 @@ class BlueprintClicks(ServerCase):
         self.ui.button(self.form, "Next →")
 
     def wizard(self, parent):
-        from client.blueprint import BlueprintWindow
+        from client.features.blueprint import BlueprintWindow
 
         windows = [
             w for w in parent.winfo_children() if isinstance(w, BlueprintWindow) and w.winfo_viewable()

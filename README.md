@@ -38,15 +38,15 @@ The LAN server uses a separate volume.
 | Question | Source |
 | --- | --- |
 | How is a TCP frame received and processed? | [main.c](server/main.c) · serve, process, send_json |
-| How are typed errors sent to clients? | [errors.h](server/errors.h) · ErrorCode, AppError and [errors.c](server/errors.c) · fail, fail_with_details |
-| Who may execute a command? | [access.c](server/access.c), [auth.c](server/auth.c), [admin.c](server/admin.c) |
-| How are questions reviewed and homework assigned? | [manage.c](server/manage.c) |
-| How does a balanced paper meet topic and difficulty requirements? | [blueprint.c](server/blueprint.c) · quotas, assign_one, blueprint_draw |
-| How is a saved answer scored at the deadline? | [exam.c](server/exam.c) · attempt_write, exam_tick, finalize, visibility |
-| Where are constraints and transactions defined? | [app-schema.sql](server/app-schema.sql), [db.c](server/db.c), [main.c](server/main.c) |
-| How does Tk receive responses? | [network.py](client/network.py), [app.py](client/app.py) |
-| Where are the role-specific screens? | [boundaries.py](client/boundaries.py), [admin_views.py](client/admin_views.py), [classroom.py](client/classroom.py), [question_views.py](client/question_views.py) |
-| Where does a student take a test? | [blueprint.py](client/blueprint.py), [rooms.py](client/rooms.py), [attempts.py](client/attempts.py), [reports.py](client/reports.py) |
+| How are typed errors sent to clients? | [errors.h](server/shared/errors.h) · ErrorCode, AppError and [errors.c](server/shared/errors.c) · fail, fail_with_details |
+| Who may execute a command? | [access.c](server/shared/access.c), [auth.c](server/features/accounts/auth.c), [admin.c](server/features/accounts/admin.c) |
+| How are questions reviewed and homework assigned? | [questions.c](server/features/questions/questions.c), [homework.c](server/features/homework/homework.c) |
+| How does a balanced paper meet topic and difficulty requirements? | [blueprint.c](server/features/questions/blueprint.c) · quotas, assign_one, blueprint_draw |
+| How is a saved answer scored at the deadline? | [answers.c](server/features/attempts/answers.c), [scoring.c](server/features/attempts/scoring.c), [results.c](server/features/attempts/results.c) · attempt_write, exam_tick, finalize, visibility |
+| Where are constraints and transactions defined? | [app-schema.sql](server/app-schema.sql), [db.c](server/shared/db.c), [main.c](server/main.c) |
+| How does Tk receive responses? | [network.py](client/shared/network.py), [controller.py](client/shared/controller.py) |
+| Where are the role-specific screens? | [boundaries.py](client/shared/boundaries.py), [admin.py](client/features/admin.py), [classes.py](client/features/classes.py), [questions.py](client/features/questions.py) |
+| Where does a student take a test? | [blueprint.py](client/features/blueprint.py), [rooms.py](client/features/rooms.py), [attempts.py](client/features/attempts.py), [reports.py](client/features/reports.py) |
 
 ## Build and verify
 
@@ -64,7 +64,7 @@ To rebuild the standalone executable use PowerShell 7 and 64-bit Python with Tcl
 Run `.\scripts\build-client.ps1`. Generated packages are placed in dist.
 
 For formatting, run `ruff check client tests tools`, `ruff format --check client tests tools`
-and `clang-format --dry-run --Werror server/*.c server/*.h` from a shell that expands globs.
+and `clang-format --dry-run --Werror server/main.c server/shared/*.[ch] server/features/*.h server/features/*/*.c` from a shell that expands globs.
 GCC treats warnings as errors in the default build.
 
 ## Team responsibilities

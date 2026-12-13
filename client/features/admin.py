@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-from client.widgets import RecordsView, actor_action, display_value
+from client.shared.widgets import RecordsView, actor_action, display_value
 
 
 class AdminViews:

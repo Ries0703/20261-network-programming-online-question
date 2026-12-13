@@ -1,4 +1,5 @@
 param([string]$PythonPath = '')
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = 'Stop'
 $toolVersion = '6.22.3'
 $candidates = @()
@@ -20,10 +21,10 @@ foreach ($candidate in ($candidates | Select-Object -Unique)) {
 if (-not $basePython) { throw 'Build requires Windows x64 Python3 with Tcl/Tk. Pass -PythonPath if needed.' }
 if ($env:OS -ne 'Windows_NT') { throw 'Build this Windows executable on Windows.' }
 
-$buildRoot = Join-Path $PSScriptRoot 'build\windows-client'
+$buildRoot = Join-Path $projectRoot 'build\windows-client'
 $venvPath = Join-Path $buildRoot '.venv'
 $buildPython = Join-Path $venvPath 'Scripts\python.exe'
-$distPath = Join-Path $PSScriptRoot 'dist'
+$distPath = Join-Path $projectRoot 'dist'
 New-Item -ItemType Directory -Path $buildRoot, $distPath -Force | Out-Null
 if (-not (Test-Path -LiteralPath $buildPython)) {
     & $basePython -m venv $venvPath
@@ -38,7 +39,7 @@ $oldCache = $env:PYINSTALLER_CONFIG_DIR
 $oldTcl = $env:TCL_LIBRARY
 $oldTk = $env:TK_LIBRARY
 $env:PYINSTALLER_CONFIG_DIR = Join-Path $buildRoot 'cache'
-Push-Location -LiteralPath $PSScriptRoot
+Push-Location -LiteralPath $projectRoot
 try {
     # Python 3.13.0 venv on Windows may not discover base Tcl/Tk data by itself.
     $tkPaths = @(& $basePython -c 'import sys,pathlib,tkinter; p=pathlib.Path(sys.base_prefix)/"tcl"; print(p/("tcl"+str(tkinter.TclVersion))); print(p/("tk"+str(tkinter.TkVersion)))')
@@ -53,7 +54,7 @@ try {
     & $buildPython -m PyInstaller --noconfirm --clean --onefile --windowed --noupx `
         --name OnlineTestingClient --distpath $distPath `
         --workpath (Join-Path $buildRoot 'pyinstaller') --specpath $buildRoot `
-        --paths $PSScriptRoot (Join-Path $PSScriptRoot 'client\app.py')
+        --paths $projectRoot (Join-Path $projectRoot 'client\app.py')
     if ($LASTEXITCODE -ne 0) { throw 'Windows client build failed.' }
     $exe = Join-Path $distPath 'OnlineTestingClient.exe'
     $smoke = Start-Process -FilePath $exe -ArgumentList '--smoke' -WindowStyle Hidden -PassThru

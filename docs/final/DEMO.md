@@ -2,7 +2,7 @@
 
 ## Trước giờ vào lớp
 
-1. Máy Dũng mang repo đầy đủ, mở Docker Desktop chế độ Linux, chạy PowerShell ở online-testing-app. Chạy `.\start-lan.ps1` trước khi mọi người đăng nhập. Lệnh biên dịch lại và khởi động lại server, giữ dữ liệu trong volume. Khi đã chạy thì không cần gọi lại để xem IP. Dùng `ipconfig` lấy IPv4 Wi-Fi hiện tại.
+1. Máy Dũng mang repo đầy đủ, mở Docker Desktop chế độ Linux, chạy PowerShell ở online-testing-app. Chạy `.\scripts\start-lan.ps1` trước khi mọi người đăng nhập. Lệnh biên dịch lại và khởi động lại server, giữ dữ liệu trong volume. Khi đã chạy thì không cần gọi lại để xem IP. Dùng `ipconfig` lấy IPv4 Wi-Fi hiện tại.
 2. Gửi OnlineTestingClient-Windows-x64.zip cho từng máy. Giải nén và mở EXE. Cùng Wi-Fi hoặc hotspot cá nhân. 127.0.0.1 chỉ dùng ngay trên máy server. Các máy khác nhập IPv4 của Dũng vào Server host, TCP port 5051, bấm Connect / reconnect. Dòng xanh xác nhận kết nối. Không dùng domain cũ.
 3. Kiểm tra từ máy khác bằng `Test-NetConnection <IPv4-của-Dũng> -Port 5051`, thay cả dấu ngoặc. Nếu False, kiểm tra cùng subnet, mạng có cô lập client hay không, firewall chỉ cho TCP 5051 trên mạng riêng của nhóm. Không tắt firewall. Thử hotspot nếu mạng trường chặn.
 4. Mật khẩu ban đầu nằm riêng trên máy chủ trong build/lan/password.txt. Dùng tài khoản demo, không dùng mật khẩu thật vì TCP chưa có TLS. Không gửi file mật khẩu cùng mã nguồn. Mỗi người đăng nhập một account riêng. Các máy nên mở sẵn và đăng nhập trước khi trình bày.

@@ -11,7 +11,7 @@ selects approved questions, saves answers, enforces deadlines and scores attempt
 On the Windows host, start Docker Desktop in Linux container mode. In PowerShell at the project root run
 
 ```powershell
-.\start-lan.ps1
+.\scripts\start-lan.ps1
 ```
 
 The script compiles the server and prints the host addresses. It initializes demo accounts
@@ -22,12 +22,16 @@ recreates the server container and disconnects clients, so start it before the d
 Each participant opens OnlineTestingClient.exe or runs the following with Python 3 and Tk installed.
 
 ```powershell
-.\run-client.ps1 -ServerHost 192.168.1.13
+.\scripts\run-client.ps1 -ServerHost 192.168.1.13
 ```
 
 Replace the example IP with the host's current IPv4 address. Port 5051 must be reachable.
 Use 127.0.0.1 only on the host itself. Sign in with separate accounts such as admin, teacher,
 student1 and student2. The demo uses plaintext TCP on a trusted LAN. Use demo credentials.
+
+For a local rehearsal, `.\scripts\open-demo.ps1` opens four client windows.
+The optional `.\scripts\reset-demo.ps1` archives and clears the development database only.
+The LAN server uses a separate volume.
 
 ## Find the implementation
 
@@ -57,7 +61,7 @@ uses the dev image and compiled binary from the previous steps. It opens Tk wind
 and saves captures under build/windows-ui. Run it on an interactive Windows desktop.
 
 To rebuild the standalone executable use PowerShell 7 and 64-bit Python with Tcl/Tk.
-Run `.\build-client.ps1`. Generated packages are placed in dist.
+Run `.\scripts\build-client.ps1`. Generated packages are placed in dist.
 
 For formatting, run `ruff check client tests tools`, `ruff format --check client tests tools`
 and `clang-format --dry-run --Werror server/*.c server/*.h` from a shell that expands globs.

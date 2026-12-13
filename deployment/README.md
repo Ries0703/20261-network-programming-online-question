@@ -1,7 +1,7 @@
 # Deploy the TCP server
 
 This standalone Compose file runs the C server on public TCP port 5051 with a
-persistent SQLite volume. For the classroom LAN use `start-lan.ps1` at the repository root. The following instructions apply only to an optional standalone server. Use a direct TCP address for the host.
+persistent SQLite volume. For the classroom LAN run `.\scripts\start-lan.ps1` from the repository root. The following instructions apply only to an optional standalone server. Use a direct TCP address for the host.
 This deployment uses the application's raw TCP protocol without TLS.
 
 ## Build locally

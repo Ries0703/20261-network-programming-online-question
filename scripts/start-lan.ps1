@@ -1,6 +1,7 @@
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = 'Stop'
-$compose = @('compose', '-p', 'online-testing-lan', '-f', (Join-Path $PSScriptRoot 'deployment\lan.yml'))
-$privateDir = Join-Path $PSScriptRoot 'build\lan'
+$compose = @('compose', '-p', 'online-testing-lan', '-f', (Join-Path $projectRoot 'deployment\lan.yml'))
+$privateDir = Join-Path $projectRoot 'build\lan'
 $passwordFile = Join-Path $privateDir 'password.txt'
 New-Item -ItemType Directory -Force -Path $privateDir | Out-Null
 $sid = [System.Security.Principal.WindowsIdentity]::GetCurrent().User.Value

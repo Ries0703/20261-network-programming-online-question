@@ -1,5 +1,6 @@
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
-Push-Location -LiteralPath $PSScriptRoot
+Push-Location -LiteralPath $projectRoot
 try {
     docker compose stop server
     if ($LASTEXITCODE -ne 0) { throw "Could not stop the server; reset cancelled." }

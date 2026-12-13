@@ -5,11 +5,12 @@ param(
     [switch]$CheckOnly
 )
 
+$projectRoot = Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference = "Stop"
 if ($Port -lt 1 -or $Port -gt 65535) { throw "Invalid TCP port." }
 if ($ServerHost -notmatch '^[a-zA-Z0-9.:-]+$') { throw "Enter a hostname or IP address." }
 
-$clientPath = Join-Path $PSScriptRoot 'client\app.py'
+$clientPath = Join-Path $projectRoot 'client\app.py'
 if (-not (Test-Path -LiteralPath $clientPath -PathType Leaf)) { throw "Client not found: $clientPath" }
 
 $candidates = @()
@@ -44,7 +45,7 @@ $windowedPython = Join-Path (Split-Path -Parent $selectedPython) 'pythonw.exe'
 $launcher = if (Test-Path -LiteralPath $windowedPython -PathType Leaf) { $windowedPython } else { $selectedPython }
 foreach ($account in $accounts) {
     $arguments = '"{0}" --host "{1}" --port {2} --username "{3}" --window-title "Online Testing - {3}"' -f $clientPath, $ServerHost, $Port, $account
-    $process = Start-Process -FilePath $launcher -ArgumentList $arguments -WorkingDirectory $PSScriptRoot -WindowStyle Normal -PassThru
+    $process = Start-Process -FilePath $launcher -ArgumentList $arguments -WorkingDirectory $projectRoot -WindowStyle Normal -PassThru
     Write-Host ("Opened {0} (PID {1})" -f $account, $process.Id)
 }
 
@@ -53,4 +54,4 @@ Write-Host ""
 Write-Host "Four independent clients: $ServerHost`:$Port (direct TCP)."
 Write-Host "Sign in with the password of each account. This script does not store or send passwords."
 Write-Host "Use a fresh name for this run: $demoLabel"
-Write-Host "Guide: $(Join-Path $PSScriptRoot 'docs\demo-four-roles-vi.md')"
+Write-Host "Guide: $(Join-Path $projectRoot 'docs\final\DEMO.md')"

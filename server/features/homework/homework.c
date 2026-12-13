@@ -35,6 +35,7 @@ static const char SQL_PUBLISH_HOMEWORK[] =
     "VALUES('HOMEWORK',?,?,?,?,?,?,?,?,?,nullif(?,0),nullif(?,''),'PUBLISHED',?)";
 static const char SQL_ADD_TARGET[] =
     "INSERT INTO assessment_targets(assessment_id,class_id) VALUES(?,?)";
+// Một sinh viên học hai lớp chỉ nhận một bài. recipient_classes vẫn lưu đủ hai lớp nguồn.
 static const char SQL_ASSIGN_RECIPIENTS[] =
     "INSERT OR IGNORE INTO recipients(assessment_id,user_id,status,assigned_at) SELECT "
     "?,m.user_id,'REQUIRED',? FROM class_members m JOIN users u ON u.id=m.user_id WHERE m.class_id=? "

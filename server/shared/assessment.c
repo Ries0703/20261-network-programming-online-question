@@ -81,6 +81,7 @@ static const char SQL_UNMANAGED_TARGET[] = "SELECT 1 FROM assessment_targets x J
                                            "c.id=x.class_id WHERE x.assessment_id=? AND c.owner_id<>?";
 const char SQL_OWNS_CLASS[] = "SELECT 1 FROM classes WHERE id=? AND owner_id=?";
 
+// Giáo viên phải còn quản lý tất cả lớp đích khi xem bài tập giao chung.
 int reads_attempt(App *a, Client *c, const cJSON *t) {
     if (eq(c->role, "STUDENT") && owns_attempt(c, t))
         return 1;

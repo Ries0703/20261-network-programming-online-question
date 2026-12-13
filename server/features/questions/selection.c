@@ -148,6 +148,7 @@ cJSON *read_rules(App *a, int64_t id) {
 
 static const AppError ERR_RULES_READ_FAILED = {CODE_INTERNAL_ERROR, "Cannot read selection rules"};
 
+// Room và homework lưu cách rút đề. Chỉ rút khi bắt đầu, không gọi lại khi resume.
 cJSON *stored_paper(App *a, cJSON *s, cJSON **paper) {
     cJSON *rules = read_rules(a, jint(s, "id"));
     if (!rules)

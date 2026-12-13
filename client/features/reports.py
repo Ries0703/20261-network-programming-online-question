@@ -120,6 +120,7 @@ class ReportViews:
         self.send("STATISTICS", success=loaded)
 
     def draw_statistics(self):
+        # Điểm 0 vẫn cần vẽ. Giá trị bị ẩn hoặc chưa có dữ liệu thì bỏ qua.
         if not getattr(self, "stats_canvas", None) or not self.stats_canvas.winfo_exists():
             return
         canvas = self.stats_canvas

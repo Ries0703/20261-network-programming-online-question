@@ -134,6 +134,7 @@ cJSON *statistics(App *a, Client *c) {
             continue;
         }
         count++;
+        // Một bài tập có thể làm nhiều lần nhưng chỉ một lượt được tính vào điểm trung bình.
         int representative = 1;
         if (eq(jstr(t, "mode"), "HOMEWORK")) {
             char key[80];

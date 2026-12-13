@@ -93,6 +93,7 @@ class HomeworkViews:
             return
 
         def checked(data):
+            # So hạn nộp với giờ server để cảnh báo nếu người học không còn đủ thời lượng.
             server_time = data.get("server_time")
             if type(server_time) not in (int, float) or not math.isfinite(server_time):
                 self.status.set("Server time is unavailable. Refresh and retry; no attempt was started.")

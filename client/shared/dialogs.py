@@ -7,6 +7,7 @@ from client.shared.widgets import RecordsView, display_value, parse_field, scrol
 
 class DialogViews:
     def _with_topic_form(self, title, fields, command, success, required=False, transform=None, note=""):
+        # Soạn câu hỏi cần đúng một chủ đề. Tạo bài thi thì chọn nhiều chủ đề ở bước hai.
         if not required:
             return self.show_form(
                 title, fields, command, success, transform=transform, note=note, blueprint=True

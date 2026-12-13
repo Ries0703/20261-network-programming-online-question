@@ -24,6 +24,7 @@ static const char SQL_CREATE_SESSION[] =
 static const AppError ERR_SESSION_CREATE_FAILED = {CODE_INTERNAL, "Could not create session"};
 static const char MSG_SESSION_REPLACED[] = "Previous editing session replaced";
 
+// Login và resume đều cấp token mới. Phiên cũ hết quyền ghi ngay khi giao dịch commit.
 static cJSON *new_session(App *a, Client *c, cJSON *user) {
     char token[65], hash[65];
     unsigned char random[32];

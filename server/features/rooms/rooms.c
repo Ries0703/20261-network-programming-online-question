@@ -123,6 +123,7 @@ static const AppError ERR_INELIGIBLE_CLASS_MEMBER = {CODE_INELIGIBLE_MEMBER,
 static const char SQL_START_ROOM[] =
     "UPDATE assessments SET status='ONGOING',started_at=?,deadline_at=? WHERE id=?";
 
+// Quyền vào lớp có thể đã thay đổi từ lúc Join. Kiểm tra lại cả danh sách trước khi phát đề.
 static cJSON *room_start(App *a, Client *c, cJSON *s) {
     int64_t id = jint(s, "id");
     if (jint(s, "owner_id") != c->user_id)

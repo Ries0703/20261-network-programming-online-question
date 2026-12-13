@@ -46,6 +46,7 @@ class ClientController:
         self.connect_button.configure(state="disabled")
         self.status.set("Connecting…")
         host = self.host.get().strip()
+        # Token chỉ thuộc máy chủ đã cấp nó, kể cả khi người dùng đổi host trên cùng cửa sổ.
         if self.token and self.session_endpoint != (host, port):
             self._resume_failed("Server changed. Sign in again.")
         self.session_endpoint = (host, port)
@@ -86,6 +87,7 @@ class ClientController:
         return request_id
 
     def _drain_messages(self):
+        # Chỉ luồng Tk cập nhật widget. EVENT có thể tới giữa hai RESPONSE.
         self._drain_after_id = None
         if self.closed:
             return

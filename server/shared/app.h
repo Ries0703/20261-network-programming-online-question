@@ -11,6 +11,7 @@
 typedef struct Client Client;
 typedef struct App {
     sqlite3 *db;
+    // Giữ dấu lỗi cho tới khi process() quyết định commit hay rollback toàn bộ request.
     int db_failed;
     pthread_mutex_t mutex;
     pthread_mutex_t clients_mutex;

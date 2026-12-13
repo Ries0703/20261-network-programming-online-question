@@ -1,54 +1,116 @@
 # Online Multiple-Choice Testing Application
 
-Group 1 · Network Programming · HUST
+Ứng dụng trắc nghiệm cho lớp học. **Giáo viên** tổ chức thi và giao bài tập. **Sinh viên** làm bài, tự luyện theo chủ đề và xem lại những câu đã sai. **Quản trị viên** quản lý tài khoản, duyệt câu hỏi và tra cứu nhật ký.
 
-Teachers run live quizzes and assign homework. Students can also practise on their own.
-The Tkinter client uses a persistent TCP connection to a C server on Linux. The server
-selects approved questions, saves answers, enforces deadlines and scores attempts in SQLite.
+## Vào thi
 
-## Run on separate computers
+1. Kết nối cùng Wi-Fi hoặc hotspot với máy chủ. Giải nén gói client và mở **OnlineTestingClient.exe**.
+2. Nhập IP máy chủ vào **Server host**, giữ cổng **5051** rồi bấm **Connect / reconnect**. Khi thấy dòng xanh, đăng nhập bằng tài khoản được cấp.
+3. Vào **Rooms → Refresh rooms**, chọn phòng đang **WAITING** và bấm **Join selected**. Giữ cửa sổ phòng mở để nhận đề khi giáo viên bắt đầu.
+4. Chọn đáp án và đợi chữ **Saved**. Bạn có thể đổi đáp án trước khi nộp. Nếu nộp sớm, đợi phòng kết thúc rồi xem điểm trong **History**.
 
-On the Windows host, start Docker Desktop in Linux container mode. In PowerShell at the project root run
+Muốn tự luyện, mở **Practice → Start practice**. Để trống thời lượng nếu muốn làm bài không giới hạn giờ. Muốn làm bài được giao, mở **Homework → Start / resume selected**.
+
+## Chạy demo trên nhiều máy
+
+**Máy chủ** cần Docker Desktop ở chế độ Linux. Mở PowerShell tại thư mục gốc của repo và chạy trước khi mọi người đăng nhập.
 
 ```powershell
 .\scripts\start-lan.ps1
 ```
 
-The script compiles the server and prints the host addresses. It initializes demo accounts
-only for an empty LAN database. The initial password is kept locally in
-`build/lan/password.txt`. Existing data survives a restart. Running this script again
-recreates the server container and disconnects clients, so start it before the demonstration.
+PowerShell sẽ hiện IP của máy chủ. Khi database trống, script tạo tài khoản mẫu và lưu mật khẩu ban đầu ở `build/lan/password.txt`. Chạy lại sẽ giữ dữ liệu nhưng ngắt kết nối đang mở. Chỉ dùng tài khoản demo trên LAN tin cậy vì đường truyền TCP chưa có TLS.
 
-Each participant opens OnlineTestingClient.exe or runs the following with Python 3 and Tk installed.
+**Máy người dùng** chỉ cần EXE. Nếu vừa clone repo và chưa có EXE, cài Python 3 có Tk rồi chạy lệnh dưới đây với IP thực tế của máy chủ. Địa chỉ `127.0.0.1` chỉ dùng được ngay trên máy chủ.
 
 ```powershell
 .\scripts\run-client.ps1 -ServerHost 192.168.1.13
 ```
 
-Replace the example IP with the host's current IPv4 address. Port 5051 must be reachable.
-Use 127.0.0.1 only on the host itself. Sign in with separate accounts such as admin, teacher,
-student1 and student2. The demo uses plaintext TCP on a trusted LAN. Use demo credentials.
+Nếu tập trên một máy, mở `Open-4-Clients.cmd` trong ZIP client hoặc chạy `.\scripts\open-demo.ps1` nếu đã cài Python. Dùng các tài khoản khác nhau cho từng cửa sổ. Đăng nhập lần nữa bằng cùng tài khoản sẽ thay phiên trước. Xem [kịch bản demo](docs/final/DEMO.md), [tài liệu ôn vấn đáp](docs/final/ON-THI.md) và [slide bảo vệ](presentation/Group-1-Final.pdf).
 
-For a local rehearsal, `.\scripts\open-demo.ps1` opens four client windows.
-The optional `.\scripts\reset-demo.ps1` archives and clears the development database only.
-The LAN server uses a separate volume.
+Nếu không kết nối được, kiểm tra IP Wi-Fi của máy chủ rồi chạy `Test-NetConnection 192.168.1.13 -Port 5051` trên máy bạn, thay IP ví dụ bằng IP vừa kiểm tra. Nếu `TcpTestSucceeded` là `False`, kiểm tra mạng có chặn các máy kết nối với nhau và quyền truy cập cổng 5051 trên máy chủ.
 
-## Find the implementation
+## Đọc source từ đâu?
 
-| Question | Source |
-| --- | --- |
-| How is a TCP frame received and processed? | [main.c](server/main.c) · serve, process, send_json |
-| How are typed errors sent to clients? | [errors.h](server/shared/errors.h) · ErrorCode, AppError and [errors.c](server/shared/errors.c) · fail, fail_with_details |
-| Who may execute a command? | [access.c](server/shared/access.c), [auth.c](server/features/accounts/auth.c), [admin.c](server/features/accounts/admin.c) |
-| How are questions reviewed and homework assigned? | [questions.c](server/features/questions/questions.c), [homework.c](server/features/homework/homework.c) |
-| How does a balanced paper meet topic and difficulty requirements? | [blueprint.c](server/features/questions/blueprint.c) · quotas, assign_one, blueprint_draw |
-| How is a saved answer scored at the deadline? | [answers.c](server/features/attempts/answers.c), [scoring.c](server/features/attempts/scoring.c), [results.c](server/features/attempts/results.c) · attempt_write, exam_tick, finalize, visibility |
-| Where are constraints and transactions defined? | [app-schema.sql](server/app-schema.sql), [db.c](server/shared/db.c), [main.c](server/main.c) |
-| How does Tk receive responses? | [network.py](client/shared/network.py), [controller.py](client/shared/controller.py) |
-| Where are the role-specific screens? | [boundaries.py](client/shared/boundaries.py), [admin.py](client/features/admin.py), [classes.py](client/features/classes.py), [questions.py](client/features/questions.py) |
-| Where does a student take a test? | [blueprint.py](client/features/blueprint.py), [rooms.py](client/features/rooms.py), [attempts.py](client/features/attempts.py), [reports.py](client/features/reports.py) |
+Chọn một thao tác trong bảng rồi mở hai file cùng hàng. Client nhận thao tác và hiển thị kết quả. Server kiểm tra quyền, xử lý nghiệp vụ và lưu dữ liệu.
 
-## Build and verify
+| Thao tác | Client Python/Tkinter | Server C |
+| --- | --- | --- |
+| Đăng nhập, đổi mật khẩu | [session.py](client/features/session.py) | [auth.c](server/features/accounts/auth.c) |
+| Quản lý tài khoản, tra lỗi | [admin.py](client/features/admin.py) | [admin.c](server/features/accounts/admin.c) |
+| Soạn và duyệt câu hỏi | [questions.py](client/features/questions.py) | [questions.c](server/features/questions/questions.c) |
+| Chọn chủ đề, phân bổ độ khó | [blueprint.py](client/features/blueprint.py) | [blueprint.c](server/features/questions/blueprint.c), [selection.c](server/features/questions/selection.c) |
+| Quản lý lớp và thành viên | [classes.py](client/features/classes.py) | [classes.c](server/features/classes/classes.c) |
+| Giao bài, bắt đầu một lượt | [homework.py](client/features/homework.py) | [homework.c](server/features/homework/homework.c), [start.c](server/features/homework/start.c) |
+| Tạo, tham gia và kết thúc phòng | [rooms.py](client/features/rooms.py) | [rooms.c](server/features/rooms/rooms.c) |
+| Tự luyện | [practice.py](client/features/practice.py) | [practice.c](server/features/practice/practice.c) |
+| Lưu đáp án, nộp và chấm | [attempts.py](client/features/attempts.py) | [answers.c](server/features/attempts/answers.c), [scoring.c](server/features/attempts/scoring.c) |
+| Xem kết quả và biểu đồ | [reports.py](client/features/reports.py) | [results.c](server/features/attempts/results.c) |
+
+## Kiến trúc và luồng chạy
+
+```mermaid
+flowchart TB
+    subgraph desktop["Mỗi máy người dùng"]
+        UI["client/app.py + client/features<br/>Màn hình theo vai trò"]
+        CTRL["client/shared/controller.py<br/>Ghép phản hồi với request_id"]
+        NET["client/shared/network.py<br/>Luồng gửi, luồng nhận và hàng đợi"]
+        UI <--> CTRL
+        CTRL <--> NET
+    end
+    subgraph host["Máy chủ Linux trong Docker"]
+        MAIN["server/main.c<br/>Một worker cho mỗi kết nối"]
+        ACCESS["Kiểm tra phiên và quyền gọi lệnh"]
+        HANDLER["server/features<br/>Kiểm tra dữ liệu, quyền trên tài nguyên và trạng thái"]
+        DB[("SQLite · server/app-schema.sql")]
+        TIMER["timer_loop → exam_tick"]
+        PUSH["event_loop"]
+        MAIN --> ACCESS --> HANDLER
+        HANDLER <-->|"server/shared/db.c"| DB
+        TIMER -->|"Chốt lượt quá hạn"| DB
+        DB -->|"Thông báo đã ghi"| PUSH
+    end
+    NET <-->|"TCP 5051 · JSON Lines"| MAIN
+    PUSH -->|"EVENT trên cùng socket"| NET
+```
+
+- [client/app.py](client/app.py) khởi tạo cửa sổ và ghép các màn hình. [boundaries.py](client/shared/boundaries.py) quyết định tab nào xuất hiện. [controller.py](client/shared/controller.py) xử lý phản hồi và sự kiện trên luồng Tk.
+- [server/main.c](server/main.c) nhận kết nối, ráp từng dòng JSON và gọi handler. [access.c](server/shared/access.c) kiểm tra vai trò. Handler kiểm tra tiếp quyền sở hữu, thành viên lớp, trạng thái và thời hạn.
+- `server/shared/` được biên dịch thành `build/libshared.a`. Các nghiệp vụ dùng chung [truy vấn SQLite](server/shared/db.c), [kiểm tra quyền đọc bài](server/shared/assessment.c) và [kiểu lỗi](server/shared/errors.h). [app-schema.sql](server/app-schema.sql) là schema chạy thật.
+- `scripts/` chứa các lệnh PowerShell. `deployment/` chứa cấu hình triển khai. `tools/` tạo dữ liệu mẫu và kiểm tra ứng dụng. `tests/` chứa kiểm thử tự động.
+
+### Ví dụ theo dấu một lần đổi đáp án từ A sang B
+
+```mermaid
+sequenceDiagram
+    actor S as Sinh viên
+    participant UI as Tkinter
+    participant C as C server
+    participant DB as SQLite
+    S->>UI: Chọn B
+    UI->>C: ANSWER_SET (request_id, attempt_id, question_id, choice)
+    C->>C: Kiểm tra phiên, chủ bài, câu hỏi và hạn
+    alt Còn quyền ghi
+        C->>DB: Cập nhật đáp án theo attempt_id và question_id
+        DB-->>C: COMMIT thành công
+        C-->>UI: RESPONSE ok=true, cùng request_id
+        UI-->>S: Saved nếu B vẫn là lựa chọn mới nhất
+    else Đã hết giờ
+        C-->>UI: RESPONSE ok=false, ATTEMPT_CLOSED
+        UI-->>S: Báo lỗi, giữ đáp án đã được xác nhận
+    end
+```
+
+Tìm lần lượt `save_answer` trong [attempts.py](client/features/attempts.py), `send` trong [controller.py](client/shared/controller.py), `process` trong [main.c](server/main.c) và `attempt_write` trong [answers.c](server/features/attempts/answers.c).
+
+Mỗi kết nối dùng một luồng byte TCP. Một lần `recv()` có thể nhận nửa message hoặc nhiều message. Hai bên giữ phần chưa đủ và tách message theo byte LF. `request_id` ghép phản hồi với yêu cầu của cửa sổ hiện tại. Khi cần tra lỗi, lấy `trace_id` từ **Show activity** và tìm trong **Admin → Activity log → Request traces**.
+
+Nếu mất kết nối trước phản hồi, đăng nhập lại khi cần và tải bài đã lưu từ **History**. Server có thể đã ghi xong trước khi mạng ngắt. Đồng hồ vẫn chạy.
+
+## Build và kiểm thử
+
+Đọc [AGENTS.md](AGENTS.md) nếu bạn sửa code cùng coding agent. Chạy từ thư mục gốc. Hai lệnh đầu tạo môi trường phát triển và chạy test bằng database tạm. Lệnh cuối mở cửa sổ Tk thật trên Windows và lưu ảnh vào `build/windows-ui/`.
 
 ```powershell
 docker compose up -d --build dev
@@ -56,18 +118,15 @@ docker compose exec -T dev make test
 python tools/check_windows_ui.py
 ```
 
-The suite starts isolated C processes with disposable databases. The Windows UI check
-uses the dev image and compiled binary from the previous steps. It opens Tk windows
-and saves captures under build/windows-ui. Run it on an interactive Windows desktop.
+| Việc cần làm | Lệnh |
+| --- | --- |
+| Build EXE và ZIP trong `dist/` với PowerShell 7, Python x64 và Tk | `.\scripts\build-client.ps1` |
+| Mở bốn cửa sổ để tập trên máy chủ | `.\scripts\open-demo.ps1` |
+| Chạy riêng test sinh đề | `docker compose exec -T dev python3 -m unittest discover -s tests -p test_blueprint.py -v` |
+| Kiểm tra Python | `ruff check client tests tools` và `ruff format --check client tests tools` |
 
-To rebuild the standalone executable use PowerShell 7 and 64-bit Python with Tcl/Tk.
-Run `.\scripts\build-client.ps1`. Generated packages are placed in dist.
+## Phân công
 
-For formatting, run `ruff check client tests tools`, `ruff format --check client tests tools`
-and `clang-format --dry-run --Werror server/main.c server/shared/*.[ch] server/features/*.h server/features/*/*.c` from a shell that expands globs.
-GCC treats warnings as errors in the default build.
-
-## Team responsibilities
 
 | Member | Student ID | Main responsibilities |
 | --- | --- | --- |

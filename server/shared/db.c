@@ -51,6 +51,7 @@ cJSON *ok(cJSON *data) {
 
 static const char MSG_DB_PREPARE_FAILED[] = "Database prepare failed: %s\n";
 
+// Mỗi ký tự ứng với một dấu ? trong SQL. Dùng sqlite3_int64 cho i và chuỗi cho s.
 static sqlite3_stmt *prepare(App *a, const char *sql, const char *types, va_list args) {
     sqlite3_stmt *st = NULL;
     if (sqlite3_prepare_v2(a->db, sql, -1, &st, NULL) != SQLITE_OK) {

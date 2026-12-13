@@ -181,6 +181,7 @@ static cJSON *process(Client *c, const char *frame, size_t len) {
                     result = authorize_use_case(c, kind);
                 if (!result)
                     result = prepare_selection(a, kind, data);
+                // NULL nghĩa là handler không nhận lệnh này. Có phản hồi, kể cả lỗi, thì dừng ở đó.
                 if (!result)
                     result = handle_auth(a, c, kind, data);
                 if (!result)

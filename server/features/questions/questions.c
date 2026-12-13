@@ -119,6 +119,7 @@ static cJSON *question_review(App *a, Client *c, const char *type, cJSON *d) {
         (has_field(d, "comment") && (!string_field(d, "comment") || !text_ok(comment, 0, 2000))) ||
         (decision && strcmp(decision, "APPROVED") && !meaningful_text(comment, 2000)))
         return fail(ERR_INVALID_ARGUMENT);
+    // Kiểm tra trạng thái trong DB vì danh sách trên màn hình Admin có thể đã cũ.
     cJSON *row = db_one(a, SQL_QUESTION_REVIEW_STATE, "i", (sqlite3_int64)id);
     if (!row)
         return fail(ERR_QUESTION_NOT_FOUND);

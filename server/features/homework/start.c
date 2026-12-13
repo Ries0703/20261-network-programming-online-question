@@ -19,6 +19,7 @@ cJSON *homework_start(App *a, Client *c, cJSON *d) {
         return fail(ERR_ACCESS_DENIED);
     }
     cJSON *active = db_one(a, SQL_ACTIVE_ATTEMPT, "ii", I(exam), I(c->user_id));
+    // Mở lại bài đang làm trước khi xét quota để không trừ thêm một lượt.
     if (active) {
         cJSON *out = started(jint(active, "id"), exam, jint(active, "deadline_at"));
         cJSON_Delete(active);

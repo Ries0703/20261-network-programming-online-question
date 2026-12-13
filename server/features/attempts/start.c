@@ -5,6 +5,7 @@ static const char SQL_SNAPSHOT_ITEM[] =
     "attempt_items(attempt_id,question_id,position,prompt,choices_json,correct_choice,explanation,topic_"
     "id,difficulty) VALUES(?,?,?,?,?,?,?,?,?)";
 
+// Lúc chấm phải dùng đúng nội dung và đáp án tại thời điểm phát đề.
 static int snapshot(App *a, int64_t id, cJSON *questions) {
     cJSON *q;
     int pos = 0;

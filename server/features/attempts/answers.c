@@ -63,6 +63,7 @@ cJSON *attempt_write(App *a, Client *c, cJSON *d, const char *type) {
         cJSON_Delete(t);
         return fail(ERR_ACCESS_DENIED);
     }
+    // Có thể lần trước đã nộp thành công nhưng client mất phản hồi. Trả lại điểm theo quyền hiện tại.
     if (eq(type, "ATTEMPT_SUBMIT") && eq(jstr(t, "status"), "FINALIZED")) {
         cJSON_Delete(t);
         return result(a, c, id, 0);
@@ -108,6 +109,7 @@ cJSON *attempt_write(App *a, Client *c, cJSON *d, const char *type) {
             if (eq(earlier->string, v->string))
                 return fail(ERR_INVALID_INPUT);
     }
+    // Không gửi answers thì giữ dữ liệu đã lưu. Gửi {} nghĩa là nộp bài trắng.
     if (answers) {
         db_run(a, SQL_CLEAR_ATTEMPT_ANSWERS, "i", I(id));
         cJSON_ArrayForEach(v, answers) {

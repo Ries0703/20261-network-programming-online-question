@@ -194,6 +194,7 @@ class RoomViews:
             if show:
                 window.deiconify()
                 window.lift()
+            # Poll và event có thể mang cùng dữ liệu. Không dựng lại nút nếu người dùng đang bấm.
             if getattr(window, "room_data", None) == data:
                 return
             window.room_data = data

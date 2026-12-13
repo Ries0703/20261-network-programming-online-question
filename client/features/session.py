@@ -1,4 +1,3 @@
-# Support both python client/app.py and python -m client.app.
 import tkinter as tk
 from tkinter import ttk
 
@@ -51,6 +50,7 @@ class SessionViews:
         self.question_index = 0
 
     def _clear_private_workspace(self):
+        # Khi đổi tài khoản, cả cửa sổ phụ và callback cũ đều có thể còn giữ dữ liệu của người trước.
         self.pending.clear()
         self.log.configure(state="normal")
         self.log.delete("1.0", "end")

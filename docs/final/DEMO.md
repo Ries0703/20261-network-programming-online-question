@@ -2,11 +2,11 @@
 
 ## Trước giờ vào lớp
 
-1. Máy Dũng mang repo đầy đủ, mở Docker Desktop chế độ Linux, chạy PowerShell ở online-testing-app. Chạy `.\scripts\start-lan.ps1` trước khi mọi người đăng nhập. Lệnh biên dịch lại và khởi động lại server, giữ dữ liệu trong volume. Khi đã chạy thì không cần gọi lại để xem IP. Dùng `ipconfig` lấy IPv4 Wi-Fi hiện tại.
-2. Gửi OnlineTestingClient-Windows-x64.zip cho từng máy. Giải nén và mở EXE. Cùng Wi-Fi hoặc hotspot cá nhân. 127.0.0.1 chỉ dùng ngay trên máy server. Các máy khác nhập IPv4 của Dũng vào Server host, TCP port 5051, bấm Connect / reconnect. Dòng xanh xác nhận kết nối. Không dùng domain cũ.
-3. Kiểm tra từ máy khác bằng `Test-NetConnection <IPv4-của-Dũng> -Port 5051`, thay cả dấu ngoặc. Nếu False, kiểm tra cùng subnet, mạng có cô lập client hay không, firewall chỉ cho TCP 5051 trên mạng riêng của nhóm. Không tắt firewall. Thử hotspot nếu mạng trường chặn.
-4. Mật khẩu ban đầu nằm riêng trên máy chủ trong build/lan/password.txt. Dùng tài khoản demo, không dùng mật khẩu thật vì TCP chưa có TLS. Không gửi file mật khẩu cùng mã nguồn. Mỗi người đăng nhập một account riêng. Các máy nên mở sẵn và đăng nhập trước khi trình bày.
-5. Dũng mở source trong VS Code và terminal `docker compose -p online-testing-lan -f deployment/lan.yml logs -f server`. Ghi lại IP mới nếu đổi mạng. Thử rehearsal dưới đây với hậu tố khác. Tuyệt đối không reset DB trước buổi bảo vệ.
+1. Mỗi thành viên dùng một máy Windows có Internet. Giải nén OnlineTestingClient-Windows-x64.zip và mở OnlineTestingClient.exe. Mặc định kết nối thẳng anhdung0401.id.vn cổng 5051.
+2. Nếu không thấy dòng xanh, thử Connect / reconnect. Kiểm tra bằng `Test-NetConnection anhdung0401.id.vn -Port 5051`. Thử hotspot nếu mạng trường chặn cổng.
+3. Dũng dùng admin, Phong dùng teacher, Đức dùng student1, Hằng dùng student2. Mật khẩu VPS của ứng dụng được chia sẻ riêng. Chỉ dùng tài khoản demo vì TCP chưa có TLS. Đăng nhập trước khi nhóm được gọi.
+4. Dũng mở source và slide trang 11. Khi cần kiểm tra server, mở Admin → Activity log → Request traces. Đổi hậu tố tên phòng mỗi lần chạy.
+5. Nếu mất Internet, chuyển cả nhóm sang cùng mạng LAN. Một máy chạy `.\scripts\start-lan.ps1`, các máy khác nhập IP LAN vừa in và kết nối lại. Database và mật khẩu LAN độc lập với VPS. Tạo lại lớp và phòng trên cùng server.
 
 ## Demo chính khoảng 6 phút
 

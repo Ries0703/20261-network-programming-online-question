@@ -39,7 +39,7 @@ class NativeClientTests(unittest.TestCase):
         return [self.app.notebook.tab(tab, "text") for tab in self.app.notebook.tabs()]
 
     def test_native_role_tabs_and_remote_default(self):
-        self.assertEqual(self.app.host.get(), "127.0.0.1")
+        self.assertEqual(self.app.host.get(), "anhdung0401.id.vn")
         self.assertEqual(self.app.port.get(), "5051")
         expected = {
             "ADMIN": [

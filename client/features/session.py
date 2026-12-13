@@ -15,7 +15,7 @@ class SessionViews:
         )
         ttk.Label(
             tab,
-            text="On another computer, enter the server LAN IP above and click Connect / reconnect. Registration creates a Student account.",
+            text="Wait for the green connection status, then sign in. For LAN use, enter the host IP and click Connect / reconnect.",
             wraplength=805,
         ).pack(anchor="w", pady=(0, 8))
         form = ttk.Frame(tab)

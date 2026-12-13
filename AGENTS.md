@@ -6,8 +6,9 @@ Start with [README.md](README.md) for the Windows setup, file map and diagrams. 
 
 - **Development and tests** use Docker Desktop in Linux container mode. Start the dev container with `docker compose up -d --build dev`. Run `docker compose exec -T dev make test`. The suite builds C with warnings as errors, runs Tk under Xvfb and starts isolated servers on temporary ports.
 - **Windows GUI** requires Python 3 with Tcl/Tk when running from source. Run `.\scripts\open-demo.ps1 -CheckOnly` to verify Python. For native UI checks, first build the dev image and run `docker compose exec -T dev make all`, then `python tools/check_windows_ui.py` from an interactive Windows desktop. The test opens real windows and writes screenshots to `build/windows-ui/`.
-- **Classroom LAN** uses `.\scripts\start-lan.ps1` on one computer. It builds the C binary, seeds an empty database and recreates the server on port 5051. Recreating it disconnects clients. Use the test environment for development. The LAN volume and development volume are separate. Keep the generated password file, databases and binaries out of Git.
-- **Client only** can use the standalone Windows EXE on the same LAN. For source builds run `.\scripts\build-client.ps1` with PowerShell 7 and x64 Python with Tk. A client on another laptop needs the host's current IPv4 address.
+- **Default deployment** uses anhdung0401.id.vn on TCP 5051. Use disposable local servers for tests. The editable deployment diagram lives in presentation/deployment.drawio.
+- **Classroom LAN fallback** uses `.\scripts\start-lan.ps1` on one computer. It builds the C binary, seeds an empty database and recreates the server on port 5051. Recreating it disconnects clients. Use the test environment for development. The LAN volume and development volume are separate. Keep the generated password file, databases and binaries out of Git.
+- **Client only** can use the standalone Windows EXE on the same LAN. For source builds run `.\scripts\build-client.ps1` with PowerShell 7 and x64 Python with Tk. Only the LAN fallback requires the current LAN address.
 
 ## Follow an operation across the application
 

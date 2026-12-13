@@ -1,7 +1,7 @@
 # Deploy the TCP server
 
 This standalone Compose file runs the C server on public TCP port 5051 with a
-persistent SQLite volume. For the classroom LAN run `.\scripts\start-lan.ps1` from the repository root. The following instructions apply only to an optional standalone server. Use a direct TCP address for the host.
+persistent SQLite volume. For the classroom LAN run `.\scripts\start-lan.ps1` from the repository root. The following instructions apply only to the standalone server. Use a direct TCP address for the host.
 This deployment uses the application's raw TCP protocol without TLS.
 
 ## Build locally
@@ -34,10 +34,13 @@ Run on the server:
 cd /opt/online-testing-app
 cp .env.example .env
 chmod 600 .env
-# Edit .env: exact uploaded image tag and private APP_DEMO_PASSWORD.
+# Edit .env: exact uploaded image tag and no other variables.
 docker load -i online-testing-app-release-001.tar
+read -rs -p "Initial demo password: " APP_DEMO_PASSWORD
+export APP_DEMO_PASSWORD
 docker compose --env-file .env -f compose.yml config --quiet
-docker compose --env-file .env -f compose.yml run --rm --no-deps server python3 tools/generate_demo_data.py --password-env APP_DEMO_PASSWORD
+docker compose --env-file .env -f compose.yml run --rm --no-deps -e APP_DEMO_PASSWORD server python3 tools/generate_demo_data.py --password-env APP_DEMO_PASSWORD --fixtures-only --questions 90
+unset APP_DEMO_PASSWORD
 docker compose --env-file .env -f compose.yml up -d
 docker compose --env-file .env -f compose.yml ps
 docker compose --env-file .env -f compose.yml logs --tail=100
@@ -46,18 +49,15 @@ docker compose --env-file .env -f compose.yml logs --tail=100
 Run the data generator before starting the public server. Compose `run` does not
 publish the service's port unless `--service-ports` is added. The C server creates
 the schema and does not create business fixtures. The generator creates demo
-records using seed `20226031`, 60 questions, 12 students, and two teachers by
+records using seed `20226031`, 90 questions, 12 students, and two teachers by
 default. It reads the database path from `APP_DATA_DIR` and passwords from
 `APP_DEMO_PASSWORD` with the command above. The C server does not consume this
 password variable. `--fixtures-only` is available for minimal test fixtures;
-use the default generator for the demonstration dataset.
+the VPS uses this option to omit synthetic test history.
 
-Keep `.env` private and outside version control. Do not share expanded Compose
-configuration because it includes the demo password. Changing `.env` does not
-change passwords already stored in the database. `APP_DOMAIN` is an optional
-documentation value; the server listens on port 5051 regardless of its value.
+The .env file selects the image tag. Pass APP_DEMO_PASSWORD only to the one-off generator. The running service uses the stored SQLite password hashes. Changing an environment variable cannot rotate existing accounts.
 
-Connect the Tk client to `the configured host address` on port `5051`. Verify login, question
+Connect the Tk client to `anhdung0401.id.vn` on port `5051`. Verify login, question
 management, an exam, and live updates through the actual desktop client. The
 container healthcheck sends the C protocol's PING request and checks its reply.
 
@@ -79,8 +79,11 @@ To intentionally regenerate demo data, stop the server and request the
 generator's backup-and-reset operation before restarting:
 
 ```sh
+read -rs -p "Initial demo password: " APP_DEMO_PASSWORD
+export APP_DEMO_PASSWORD
 docker compose --env-file .env -f compose.yml stop server
-docker compose --env-file .env -f compose.yml run --rm --no-deps server python3 tools/generate_demo_data.py --password-env APP_DEMO_PASSWORD --reset
+docker compose --env-file .env -f compose.yml run --rm --no-deps -e APP_DEMO_PASSWORD server python3 tools/generate_demo_data.py --password-env APP_DEMO_PASSWORD --fixtures-only --questions 90 --reset
+unset APP_DEMO_PASSWORD
 docker compose --env-file .env -f compose.yml up -d
 ```
 

@@ -27,7 +27,7 @@ from client.shared.dialogs import DialogViews
 from client.shared.network import ClientConnection
 from client.shared.widgets import scrollable_body
 
-DEFAULT_HOST = "127.0.0.1"
+DEFAULT_HOST = "anhdung0401.id.vn"
 
 
 # Mỗi nhóm màn hình dùng chung một kết nối, phiên đăng nhập và bài đang mở trong cửa sổ này.

@@ -4,14 +4,26 @@
 
 ## Vào thi
 
-1. Kết nối cùng Wi-Fi hoặc hotspot với máy chủ. Giải nén gói client và mở **OnlineTestingClient.exe**.
-2. Nhập IP máy chủ vào **Server host**, giữ cổng **5051** rồi bấm **Connect / reconnect**. Khi thấy dòng xanh, đăng nhập bằng tài khoản được cấp.
+1. Kết nối Internet. Giải nén gói client và mở **OnlineTestingClient.exe**.
+2. Giữ **anhdung0401.id.vn** và cổng **5051**. Client tự kết nối. Bấm **Connect / reconnect** nếu cần. Khi thấy dòng xanh, đăng nhập bằng tài khoản được cấp.
 3. Vào **Rooms → Refresh rooms**, chọn phòng đang **WAITING** và bấm **Join selected**. Giữ cửa sổ phòng mở để nhận đề khi giáo viên bắt đầu.
 4. Chọn đáp án và đợi chữ **Saved**. Bạn có thể đổi đáp án trước khi nộp. Nếu nộp sớm, đợi phòng kết thúc rồi xem điểm trong **History**.
 
 Muốn tự luyện, mở **Practice → Start practice**. Để trống thời lượng nếu muốn làm bài không giới hạn giờ. Muốn làm bài được giao, mở **Homework → Start / resume selected**.
 
 ## Chạy demo trên nhiều máy
+
+Mỗi máy mở một client và đăng nhập bằng tài khoản riêng. Máy chủ DigitalOcean chạy liên tục. DNS trả IP 188.166.231.157 cho client, sau đó client mở TCP trực tiếp đến cổng 5051. Chỉ dùng thông tin đăng nhập dành cho demo vì kết nối chưa có TLS.
+
+![Kiến trúc triển khai](presentation/deployment.svg)
+
+[Mở sơ đồ trong draw.io](presentation/deployment.drawio) · [Hướng dẫn demo](docs/final/DEMO.md) · [Slide final](presentation/Group-1-Final.pdf)
+
+Nếu chạy từ source, dùng Python 3 có Tk và chạy `.\scripts\run-client.ps1`. Kiểm tra mạng bằng `Test-NetConnection anhdung0401.id.vn -Port 5051`.
+
+### Dự phòng khi dùng LAN
+
+
 
 **Máy chủ** cần Docker Desktop ở chế độ Linux. Mở PowerShell tại thư mục gốc của repo và chạy trước khi mọi người đăng nhập.
 
@@ -27,7 +39,7 @@ PowerShell sẽ hiện IP của máy chủ. Khi database trống, script tạo t
 .\scripts\run-client.ps1 -ServerHost 192.168.1.13
 ```
 
-Nếu tập trên một máy, mở `Open-4-Clients.cmd` trong ZIP client hoặc chạy `.\scripts\open-demo.ps1` nếu đã cài Python. Dùng các tài khoản khác nhau cho từng cửa sổ. Đăng nhập lần nữa bằng cùng tài khoản sẽ thay phiên trước. Xem [kịch bản demo](docs/final/DEMO.md), [tài liệu ôn vấn đáp](docs/final/ON-THI.md) và [slide bảo vệ](presentation/Group-1-Final.pdf).
+Khi tập với server LAN trên máy mình, chạy `.\scripts\open-demo.ps1 -ServerHost 127.0.0.1`. Dùng các tài khoản khác nhau cho từng cửa sổ. Đăng nhập lần nữa bằng cùng tài khoản sẽ thay phiên trước. Xem [kịch bản demo](docs/final/DEMO.md), [tài liệu ôn vấn đáp](docs/final/ON-THI.md) và [slide bảo vệ](presentation/Group-1-Final.pdf).
 
 Nếu không kết nối được, kiểm tra IP Wi-Fi của máy chủ rồi chạy `Test-NetConnection 192.168.1.13 -Port 5051` trên máy bạn, thay IP ví dụ bằng IP vừa kiểm tra. Nếu `TcpTestSucceeded` là `False`, kiểm tra mạng có chặn các máy kết nối với nhau và quyền truy cập cổng 5051 trên máy chủ.
 

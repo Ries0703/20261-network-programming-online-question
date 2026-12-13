@@ -73,11 +73,11 @@ ONLINE TESTING CLIENT - WINDOWS x64
 
 1. Extract this ZIP into a folder.
 2. Double-click OnlineTestingClient.exe.
-3. Set Server host to the LAN address supplied by the host. Port 5051. Click Connect / reconnect.
+3. Wait for Connected directly to anhdung0401.id.vn:5051.
 4. Sign in using the account/password assigned by Dung.
 
 No Python, compiler, Docker or WSL installation is needed on this client machine.
-Use the same LAN or hotspot as the server. 127.0.0.1 only works on the server PC.
+Use demo credentials only. For the LAN fallback enter the host IP and click Connect / reconnect.
 Host and port can be changed in the GUI.
 
 To open a second client, double-click the EXE again. Use a different account:

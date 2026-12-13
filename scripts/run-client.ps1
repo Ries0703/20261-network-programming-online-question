@@ -1,5 +1,5 @@
 param(
-    [string]$ServerHost = "127.0.0.1",
+    [string]$ServerHost = "anhdung0401.id.vn",
     [int]$Port = 5051,
     [string]$PythonPath = ""
 )

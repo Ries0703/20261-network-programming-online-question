@@ -19,7 +19,7 @@ Phân công dưới đây là đề xuất để ôn. Nhóm cần xác nhận th
 
 ```text
 Máy Windows A · Tkinter ─── TCP ───┐
-Máy Windows B · Tkinter ─── TCP ───┴─► IP LAN máy chủ, cổng 5051
+Máy Windows B · Tkinter ─── TCP ───┴─► VPS 188.166.231.157:5051
                                       │ Docker chuyển cổng
                                       ▼
                                  Linux container
@@ -29,10 +29,10 @@ Máy Windows B · Tkinter ─── TCP ───┴─► IP LAN máy chủ, c�
                                  testing-app.sqlite3
 ```
 
-- Dùng IP LAN của **máy khác đang chạy Docker**, cổng được công bố cho LAN. Trên máy Windows chạy client, `127.0.0.1` trỏ về chính máy đó. `INADDR_ANY` là địa chỉ bind bên server. VPS cũ đã bị xóa. Đừng dùng tên miền trong tài liệu checkpoint cũ làm bằng chứng hệ thống đang hoạt động.
+- DNS phân giải anhdung0401.id.vn thành 188.166.231.157. Client mở socket TCP tới VPS. Docker chuyển cổng 5051 vào container C. Server chạy Ubuntu 24.04, dữ liệu lưu trong volume riêng. Khi dự phòng LAN, đổi host trong GUI.
 - Cổng 5051 nhận giao thức ứng dụng trực tiếp. Tkinter gọi socket Python, C đọc bằng `recv`. Không có tầng HTTP, trình duyệt hay máy chủ Python chuyển tiếp. SQLite là thư viện bên trong tiến trình C. Mỗi client giữ kết nối để vừa gửi yêu cầu vừa nhận thông báo.
 - TCP chuyển dòng byte tin cậy, đúng thứ tự **trên từng kết nối**. Hai client khác nhau có thể đến server theo thứ tự bất kỳ. Dùng UDP sẽ cần tự xử lý thất lạc, trùng và thứ tự nếu muốn cùng mức đảm bảo. TCP vẫn có thể đứt sau khi SQLite đã ghi xong.
-- Bản này dùng TCP thuần, chưa có TLS. Băm mật khẩu trong database không mã hóa đường truyền. Dùng tài khoản thử riêng trên LAN tin cậy. Khi mở rộng cần bảo vệ kênh truyền và xác minh danh tính server.
+- Bản này dùng TCP thuần, chưa có TLS. Băm mật khẩu trong database không mã hóa đường truyền. Chỉ dùng tài khoản riêng cho buổi demo. Khi mở rộng cần bảo vệ kênh truyền và xác minh danh tính server.
 
 ### Theo dấu một lần chọn B
 

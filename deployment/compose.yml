@@ -12,7 +12,6 @@ services:
     pids_limit: 128
     environment:
       APP_DATA_DIR: /var/lib/online-testing-app
-      APP_DEMO_PASSWORD: ${APP_DEMO_PASSWORD:?Set a private demo generation password in .env}
     volumes:
       - database_store:/var/lib/online-testing-app
     tmpfs:
